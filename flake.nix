@@ -4,10 +4,10 @@
     flake-utils.url = "github:numtide/flake-utils";
 
     # Pin centrally to nixpkgs stable, home-manager / nixvim follow suit.
-    nixpkgs.url = "https://flakehub.com/f/DeterminateSystems/nixpkgs-26.05-chilled/0.1";
+    nixpkgs.url = "github:nixos/nixpkgs/965cbb1e0e40413ce3c4738929a2a4eb1375b51a";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -15,7 +15,7 @@
     # module.nixpkgs.source = nixpkgs inside makeNixvimWithModule
     # in order for the nixpkgs pin not to raise a warning.
     nixvim = {
-      url = "github:nix-community/nixvim/nixos-26.05";
+      url = "github:nix-community/nixvim/nixos-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -30,7 +30,7 @@
     # thing in the lockfile. As of 2026/07 niri-stable target is a year
     # old despite stable releases since; don't use it.
     niri-flake = {
-      url = "github:sodiboo/niri-flake";
+      url = "github:bugeats/niri-flake"; # Upstream sodiboo/niri-flake incomaptible with 26.11
       inputs = {
         nixpkgs.follows = "nixpkgs";
         nixpkgs-stable.follows = "nixpkgs";

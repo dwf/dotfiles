@@ -29,50 +29,11 @@
 { pkgs, lib, ... }:
 let
   llama-service = import ./llama-service.nix { inherit pkgs lib; };
-  mkLlamaService = llama-service.mkLlamaService;
+  inherit (llama-service) mkLlamaService;
   # Both models are served by the same Vulkan-enabled llama-cpp build,
-  # overridden to a newer release than this flake's nixpkgs pin (2026-07-08,
-  # llama-cpp b9190): Muse Glimmer support only landed in llama.cpp on
-  # 2026-08-10 (PR #26841), after that pin. Gemma 4 has had llama.cpp support
-  # since its 2026-04-02 launch -- well within b9190 -- so it doesn't
-  # strictly need this override, but reusing one already-validated build for
-  # both avoids a second from-source llama.cpp compile for no benefit.
-  #
-  # Overrides both the package's `src` (pinned to b10437, the newest release
-  # as of 2026-08-15, giving 5 days of upstream fixes on top of glimmer's
-  # day-0 support) and its `npmDeps` fixed-output derivation: the tools/ui
-  # frontend's lockfile hash depends on `src`, and finalAttrs self-references
-  # inside the original derivation -- `npmDeps`'s `inherit (finalAttrs)
-  # src` -- don't get re-resolved by a plain `overrideAttrs`, so `npmDeps`
-  # has to be reconstructed by hand rather than just re-pointing `src`.
-  llamaCppVulkanVersion = "10437";
-  llamaCppVulkanSrc = pkgs.fetchFromGitHub {
-    owner = "ggml-org";
-    repo = "llama.cpp";
-    tag = "b${llamaCppVulkanVersion}";
-    hash = "sha256-VuuEUqI1RZjOIiDquLhuz04+bWsCMbOkjYd5XZ9PJyM=";
-    leaveDotGit = true;
-    postFetch = ''
-      git -C "$out" rev-parse --short HEAD > $out/COMMIT
-      find "$out" -name .git -print0 | xargs -0 rm -rf
-    '';
-  };
   # Vulkan (RADV), not ROCm, for the same reason as llama-nes.nix: the 780M
   # iGPU is gfx1103, off ROCm's officially supported target list.
-  llama-cpp-vulkan = (pkgs.llama-cpp.override { vulkanSupport = true; }).overrideAttrs (old: {
-    version = llamaCppVulkanVersion;
-    src = llamaCppVulkanSrc;
-    npmDeps = pkgs.fetchNpmDeps {
-      name = "llama-cpp-${llamaCppVulkanVersion}-npm-deps";
-      src = llamaCppVulkanSrc;
-      patches = [ ];
-      preBuild = ''
-        pushd tools/ui
-      '';
-      hash = "sha256-2Q7XhaLAArmviOLdQsNbYTfdyDE5pW9lR26cRHEVl9k=";
-    };
-    npmDepsHash = "sha256-2Q7XhaLAArmviOLdQsNbYTfdyDE5pW9lR26cRHEVl9k=";
-  });
+  llama-cpp-vulkan = (pkgs.llama-cpp.override { vulkanSupport = true; });
 
   glimmer = {
     id = "glimmer";
