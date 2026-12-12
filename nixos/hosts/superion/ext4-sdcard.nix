@@ -51,11 +51,11 @@
     "d /mnt/sdcard 0755 root root -"
   ];
 
-  security.wrappers.sdcard = {
-    source = "/run/current-system/sw/bin/sdcard";
-    owner = "root";
-    group = "root";
-    setuid = true;
-  };
+  # security.wrappers.sdcard = {
+  #   source = "/run/current-system/sw/bin/sdcard";
+  #   owner = "root";
+  #   group = "root";
+  #   setuid = true;
+  # };
 
 }
