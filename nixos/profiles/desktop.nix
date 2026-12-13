@@ -29,7 +29,10 @@
   xdg.portal = {
     enable = true; # xdg portal is used for tunneling permissions to flatpak
     config.common.format = "*";
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    extraPortals = [
+      pkgs.xdg-desktop-portal-gnome
+      pkgs.xdg-desktop-portal-gtk
+    ];
   };
 
   services.printing.enable = true;

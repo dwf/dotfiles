@@ -1,4 +1,9 @@
-{ inputs, pkgs, ... }:
+{
+  inputs,
+  pkgs,
+  config,
+  ...
+}:
 {
   imports = [
     inputs.niri-flake.nixosModules.niri
@@ -28,6 +33,14 @@
   xdg.portal.extraPortals = [
     pkgs.xdg-desktop-portal-wlr # Backend for wayland roots
   ];
+
+  xdg.portal.config.niri = {
+    default = [
+      "gnome"
+      "gtk"
+    ];
+    "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
+  };
 
   security.pam.services.swaylock = { };
 
