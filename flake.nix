@@ -145,6 +145,7 @@
                 )
                 [
                   null
+                  "perceptor"
                   "shockwave"
                   "skyquake"
                   "superion"
