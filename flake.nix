@@ -238,6 +238,9 @@
           ];
         };
 
+        # Caddy reverse proxy for a Samsung Smart TV's local control APIs.
+        samsung-tv-reverse-proxy = import ./nixos/modules/samsung-tv-reverse-proxy.nix;
+
         # Syntactic sugar for setting up HTTPS reverse proxy gateways with
         # certificates provided by Tailscale.
         tailscale-https-reverse-proxy = import ./nixos/modules/tailscale-https.nix;
