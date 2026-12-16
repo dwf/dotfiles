@@ -68,7 +68,10 @@ in
     ];
     useDefaultShell = lib.mkDefault true;
     isNormalUser = true;
-    openssh.authorizedKeys.keys = lib.mapAttrsToList (_: host: host.publicKey) hosts;
+    # Only login keys; agentspaceKey entries are for local VMs only.
+    openssh.authorizedKeys.keys = lib.concatMap (host: lib.optional (host ? publicKey) host.publicKey) (
+      lib.attrValues hosts
+    );
   };
 
   services = {

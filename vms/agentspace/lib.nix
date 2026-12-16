@@ -40,9 +40,33 @@
 let
   hosts = import ../../metadata/hosts.nix;
   bareHostName = builtins.head (pkgs.lib.splitString "." hostName);
+  hostEntry = hosts.${bareHostName} or null;
+  useAgentspaceKey = hostEntry != null && hostEntry ? agentspaceKey;
+
+  # Host-side ssh used by virtle (it runs this with `-tt`, then the vsock
+  # destination and remote command). If the passphraseless
+  # ~/.ssh/agentspace_ed25519 exists (see agentspaceKey in
+  # metadata/hosts.nix) use it, so no agent or passphrase is needed;
+  # otherwise rely on whatever the agent offers for publicKey.
+  sshExec = pkgs.writeShellScript "agentspace-ssh" ''
+    key="$HOME/.ssh/agentspace_ed25519"
+    if [ -f "$key" ]; then
+      exec ${pkgs.lib.escapeShellArgs (inputs.agentspace.lib.mkExecSSH { })} -i "$key" "$@"
+    fi
+    exec ${pkgs.lib.escapeShellArgs (inputs.agentspace.lib.mkExecSSH { })} "$@"
+  '';
+
   authorizedKeys =
-    if hosts ? ${bareHostName} then
-      [ hosts.${bareHostName}.publicKey ]
+    if hostEntry != null then
+      let
+        keys =
+          pkgs.lib.optional (hostEntry ? publicKey) hostEntry.publicKey
+          ++ pkgs.lib.optional useAgentspaceKey hostEntry.agentspaceKey;
+      in
+      if keys == [ ] then
+        throw "vms/agentspace/lib.nix: metadata/hosts.nix entry for '${bareHostName}' has neither publicKey nor agentspaceKey."
+      else
+        keys
     else if allowImpureSshKeyFallback then
       # builtins.getEnv only returns the real $HOME under --impure (it's ""
       # otherwise); builtins.readDir/readFile on the resulting absolute path
@@ -112,6 +136,7 @@ let
 
     ssh = {
       inherit authorizedKeys;
+      exec = [ "${sshExec}" ];
       autoconnect = true;
       # bash -lc puts nix/sudo on PATH, then execs the store-path script.
       command = "bash -lc ${guestScript}";
