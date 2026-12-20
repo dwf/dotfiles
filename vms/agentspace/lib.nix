@@ -126,8 +126,26 @@ let
     ''
   );
 
+  # The `cwd` share's source is the workspace *symlink*. virtiofsd's sandbox
+  # open_tree()s the shared dir (following the link) and then move_mount()s it
+  # back onto the same path without MOVE_MOUNT_T_SYMLINKS, which fails with
+  # EINVAL ("BindMountSharedDir") on at least Linux 6.18. Resolve
+  # --shared-dir before handing it to the real virtiofsd.
+  virtiofsdResolvingSymlinks = pkgs.writeShellScriptBin "virtiofsd" ''
+    args=()
+    for arg in "$@"; do
+      case "$arg" in
+        --shared-dir=*) arg="--shared-dir=$(readlink -f -- "''${arg#--shared-dir=}")" ;;
+      esac
+      args+=("$arg")
+    done
+    exec ${pkgs.lib.getExe pkgs.virtiofsd} "''${args[@]}"
+  '';
+
   mkSandboxWith = guestScript: inputs.agentspace.lib.mkSandbox {
     persistence.baseDir = "/home/dwf/vms/agentspace/${name}";
+
+    virtiofsd.package = virtiofsdResolvingSymlinks;
 
     # Reuse the host's persistent, socket-activated virtiofsd for the
     # read-only /nix/store share (agentspace.hostVirtiofsdNixStore) instead
