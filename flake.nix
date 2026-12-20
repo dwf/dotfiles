@@ -238,6 +238,12 @@
           ];
         };
 
+        # Reusable Home Assistant guest service and VLAN-isolated container modules.
+        home-assistant = {
+          service = import ./nixos/modules/home-assistant/service.nix;
+          container = import ./nixos/modules/home-assistant/container.nix;
+        };
+
         # Caddy reverse proxy for a Samsung Smart TV's local control APIs.
         samsung-tv-reverse-proxy = import ./nixos/modules/samsung-tv-reverse-proxy.nix;
 
