@@ -3,6 +3,7 @@
 
   imports = [
     ./hardware-configuration.nix
+    ./home-assistant.nix
     ./jellyfin.nix
     ./unifi-os-vm.nix
     inputs.agentspace.nixosModules.hostVirtiofsdNixStore
@@ -14,9 +15,16 @@
     # Create a bridge in order to run the UniFi controller VM on the LAN.
     useDHCP = false;
     bridges.br0.interfaces = [ "enp1s0" ];
+    # Layer-2 VLAN 50 (services network, 10.0.50.x) subinterface on br0 for
+    # macvlan-attached containers; the host itself takes no IP on VLAN 50.
+    vlans.vlan50 = {
+      id = 50;
+      interface = "br0";
+    };
     interfaces = {
       enp1s0.useDHCP = false;
       br0.useDHCP = true;
+      vlan50.useDHCP = false;
     };
   };
 

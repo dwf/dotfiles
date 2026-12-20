@@ -285,6 +285,7 @@
             kup = [ ];
             perceptor = [
               tailscale-https-reverse-proxy
+              home-assistant.container
             ];
             shockwave = [
               ./nixos/profiles/disable-efi.nix
