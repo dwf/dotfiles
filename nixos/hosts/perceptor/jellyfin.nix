@@ -42,7 +42,7 @@ in
   networking.nat = {
     enable = true;
     internalInterfaces = [ "ve-+" ];
-    externalInterface = "enp1s0";
+    externalInterface = "br0";
     forwardPorts = [
       {
         sourcePort = 8096;

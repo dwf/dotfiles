@@ -10,7 +10,25 @@
 
   networking = {
     hostName = "perceptor";
-    interfaces.enp1s0.useDHCP = true;  # The rightmost port, closest to power.
+
+    # Create a bridge in order to run the UniFi controller VM on the LAN.
+    useDHCP = false;
+    bridges.br0.interfaces = [ "enp1s0" ];
+    interfaces = {
+      enp1s0.useDHCP = false;
+      br0.useDHCP = true;
+    };
+  };
+
+  # Keep L2 bridged VM traffic out of the host's iptables/nftables chains
+  # even if Docker or Podman loads br_netfilter on the same host.
+  boot = {
+    kernelModules = [ "br_netfilter" ];
+    kernel.sysctl = {
+      "net.bridge.bridge-nf-call-iptables" = 0;
+      "net.bridge.bridge-nf-call-ip6tables" = 0;
+      "net.bridge.bridge-nf-call-arptables" = 0;
+    };
   };
 
   # Serve the Jellyfin container over HTTPS on perceptor's Tailscale domain.
