@@ -1,10 +1,10 @@
-{ inputs, ... }:
-{
+{ pkgs, inputs, ... }: {
   boot.initrd.luks.devices.cryptroot.tryEmptyPassphrase = true;
 
   imports = [
     ./hardware-configuration.nix
     ./jellyfin.nix
+    ./unifi-os-vm.nix
     inputs.agentspace.nixosModules.hostVirtiofsdNixStore
   ];
 
@@ -31,6 +31,18 @@
     };
   };
 
+  virtualisation.libvirtd = {
+    enable = true;
+    onBoot = "ignore"; # Let `virsh autostart` control which VMs boot
+    onShutdown = "shutdown"; # Clean ACPI/guest-agent shutdown instead of RAM suspend
+    shutdownTimeout = 120; # Give UniFi's databases time to flush on host reboot
+    allowedBridges = [ "br0" ];
+    qemu = {
+      package = pkgs.qemu_kvm;
+      runAsRoot = true;
+    };
+  };
+
   # Serve the Jellyfin container over HTTPS on perceptor's Tailscale domain.
   # tailscaleDomain is injected elsewhere.
   services.tailscale-https-reverse-proxy = {
@@ -45,6 +57,9 @@
   users.users.dwf.extraGroups = [
     # The virtiofsd socket above is group "kvm" (mode 0660).
     "kvm"
+    # Lets dwf run virsh/virt-manager against qemu:///system without sudo; the
+    # UniFi OS VM itself is provisioned by a root service either way.
+    "libvirtd"
   ];
 
   system.stateVersion = "24.11";
