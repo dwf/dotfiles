@@ -7,9 +7,15 @@
 #   8001  HTTP websocket remote-control API (legacy/unencrypted)
 #   8002  HTTPS websocket remote-control API (wss; TV uses a self-signed cert)
 #   9197  UPnP/DLNA device description (DMR)
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.services.samsung-tv-reverse-proxy;
+  certDir = "/var/lib/samsung-tv-reverse-proxy";
 in
 {
   options.services.samsung-tv-reverse-proxy = {
@@ -34,19 +40,22 @@ in
 
     tlsCertificatePath = lib.mkOption {
       type = lib.types.str;
-      default = "/etc/caddy/tls/certificate.pem";
+      default = "${certDir}/certificate.pem";
       description = ''
-        Certificate served on port 8002. A string rather than a path so it is
-        not copied into the Nix store; must be readable by the `caddy` user.
+        Certificate served on port 8002. If it or `tlsPrivateKeyPath` is
+        missing, a disposable self-signed pair is generated before Caddy
+        starts; existing files are left alone. A string rather than a path so
+        it is not copied into the Nix store.
       '';
     };
 
     tlsPrivateKeyPath = lib.mkOption {
       type = lib.types.str;
-      default = "/etc/caddy/tls/key.pem";
+      default = "${certDir}/key.pem";
       description = ''
-        Private key for `tlsCertificatePath`. A string rather than a path so it
-        is not copied into the Nix store; must be readable by the `caddy` user.
+        Private key for `tlsCertificatePath`, generated alongside it if
+        missing. A string rather than a path so it is not copied into the Nix
+        store.
       '';
     };
 
@@ -63,6 +72,41 @@ in
       8002
       9197
     ];
+
+    # Clients (Home Assistant's samsungtv integration) don't verify the
+    # proxy's certificate, so any self-signed pair will do. Generate one on
+    # first start, outside the Nix store, and keep it until it is deleted.
+    systemd.services.samsung-tv-reverse-proxy-cert = {
+      description = "Generate self-signed TLS certificate for the Samsung TV reverse proxy";
+      requiredBy = [ "caddy.service" ];
+      before = [ "caddy.service" ];
+      path = [ pkgs.openssl ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = ''
+        cert=${lib.escapeShellArg cfg.tlsCertificatePath}
+        key=${lib.escapeShellArg cfg.tlsPrivateKeyPath}
+        if [ -s "$cert" ] && [ -s "$key" ]; then
+          exit 0
+        fi
+        for dir in "$(dirname "$cert")" "$(dirname "$key")"; do
+          [ -d "$dir" ] || install -d -m 0750 -o root -g ${config.services.caddy.group} "$dir"
+        done
+        # Same filesystem as the key, so the final mv is atomic.
+        tmp=$(mktemp -d "$(dirname "$key")/.tmp.XXXXXX")
+        trap 'rm -rf "$tmp"' EXIT
+        openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 \
+          -nodes -days 3650 -subj /CN=samsung-tv-reverse-proxy \
+          -keyout "$tmp/key.pem" -out "$tmp/certificate.pem"
+        chown ${config.services.caddy.user}:${config.services.caddy.group} "$tmp/key.pem" "$tmp/certificate.pem"
+        chmod 0400 "$tmp/key.pem"
+        chmod 0444 "$tmp/certificate.pem"
+        mv "$tmp/key.pem" "$key"
+        mv "$tmp/certificate.pem" "$cert"
+      '';
+    };
 
     services.caddy = {
       enable = true;
