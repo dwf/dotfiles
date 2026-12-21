@@ -3,7 +3,7 @@
 
   imports = [
     ./hardware-configuration.nix
-    ../../profiles/kodi-jellyfin.nix
+    ./kodi-jellyfin.nix
   ];
 
   networking = {
