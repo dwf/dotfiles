@@ -8,7 +8,7 @@ in
 {
   imports = [
     ./hardware-configuration.nix
-    ../../profiles/scanner.nix
+    ./scanner.nix
   ];
 
   networking = {
