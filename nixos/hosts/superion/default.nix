@@ -12,7 +12,6 @@
     ../../profiles/desktop.nix
     ./framework-amd.nix
     ../../profiles/laptop.nix
-    ../../profiles/wayland.nix
     ../../profiles/zsh.nix
     inputs.agentspace.nixosModules.hostVirtiofsdNixStore
   ];

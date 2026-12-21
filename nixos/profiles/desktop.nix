@@ -1,7 +1,13 @@
-{ config, pkgs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
 {
   imports = [
     ./btrfs.nix # TODO(dwf): better place for this
+    inputs.niri-flake.nixosModules.niri
   ];
 
   environment.systemPackages = with pkgs; [
@@ -29,10 +35,19 @@
   xdg.portal = {
     enable = true; # xdg portal is used for tunneling permissions to flatpak
     config.common.format = "*";
+    config.niri = {
+      default = [
+        "gnome"
+        "gtk"
+      ];
+      "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
+    };
     extraPortals = [
       pkgs.xdg-desktop-portal-gnome
       pkgs.xdg-desktop-portal-gtk
+      pkgs.xdg-desktop-portal-wlr # Backend for wayland roots
     ];
+    wlr.enable = true;
   };
 
   services.printing.enable = true;
@@ -57,4 +72,28 @@
   systemd.tmpfiles.rules = [
     "d /mnt/steam 0755 dwf users"
   ];
+
+  # Wayland session: niri compositor, greetd login, and portals.
+  nixpkgs.overlays = [
+    inputs.niri-flake.overlays.niri
+  ];
+
+  programs.niri = {
+    enable = true;
+    package = pkgs.niri-unstable;
+  };
+
+  services.xserver.enable = false;
+
+  services.greetd = {
+    enable = true;
+    settings = {
+      default_session = {
+        command = "${pkgs.tuigreet}/bin/tuigreet --remember --remember-session";
+        user = "greeter";
+      };
+    };
+  };
+
+  security.pam.services.swaylock = { };
 }

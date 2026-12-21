@@ -6,7 +6,6 @@
     ./hardware-configuration.nix
     ../../profiles/amd.nix
     ../../profiles/desktop.nix
-    ../../profiles/wayland.nix
     ./ollama.nix
     ./remote-build.nix
   ];
