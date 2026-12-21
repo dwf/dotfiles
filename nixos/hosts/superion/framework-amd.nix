@@ -1,6 +1,6 @@
 { lib, pkgs, ... }: {
   imports = [
-    ./amd.nix
+    ../../profiles/amd.nix
   ];
   boot.kernelParams = [
     "amd_pstate=active"

@@ -10,7 +10,7 @@
     ./hardware-configuration.nix
     ./ext4-sdcard.nix
     ../../profiles/desktop.nix
-    ../../profiles/framework-amd.nix
+    ./framework-amd.nix
     ../../profiles/laptop.nix
     ../../profiles/wayland.nix
     ../../profiles/zsh.nix
