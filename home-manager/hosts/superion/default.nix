@@ -7,7 +7,6 @@
 {
   imports = [
     ../.
-    ../../profiles/desktop/laptop.nix
     ../../profiles/wayland.nix
     ./audio.nix
     ./llama-nes.nix
@@ -39,6 +38,9 @@
   nixpkgs.overlays = [
     inputs.niri-flake.overlays.niri
   ];
+
+  # Larger cursor for the laptop's HiDPI panel.
+  home.pointerCursor.size = 48;
 
   home.packages = with pkgs; [
     calibre

@@ -58,11 +58,4 @@
       };
     };
   };
-  xdg.configFile."i3bar-river/config.toml".text = # toml
-    ''
-      font = "DejaVuSansM Nerd Font:style=Regular"
-      height = 16
-      command = "i3status-rs ${config.xdg.configHome}/i3status-rust/config-bottom.toml"
-      position = "bottom"
-    '';
 }
