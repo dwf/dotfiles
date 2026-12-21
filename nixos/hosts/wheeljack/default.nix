@@ -7,6 +7,7 @@
     ../../profiles/amd.nix
     ../../profiles/btrfs.nix
     ../../profiles/desktop.nix
+    ../../profiles/zsh.nix
     ./ollama.nix
     ./remote-build.nix
   ];

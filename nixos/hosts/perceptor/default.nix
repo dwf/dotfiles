@@ -4,6 +4,7 @@
   imports = [
     ./hardware-configuration.nix
     ../../profiles/btrfs.nix
+    ../../profiles/zsh.nix
     ./home-assistant.nix
     ./jellyfin.nix
     ./unifi-os-vm.nix
