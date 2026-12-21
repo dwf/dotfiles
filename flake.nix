@@ -44,7 +44,6 @@
     };
 
     # Project-specific nixpkgs pins.
-    nixpkgs-raspberrypi.url = "github:NixOS/nixpkgs/adc7c6f1bbaa73cda26be2323353b63a05b42f61";
 
     # numtide's llm-agents.nix: broad collection of agent CLIs incl. claude-code.
     # Deliberately NOT following our nixpkgs, to keep its binary cache hits (its
@@ -322,27 +321,6 @@
                   defaultSystem;
               specialArgs = { inherit nixosModules inputs; };
             };
-          crossCompile = arch: {
-            nixpkgs = {
-              config.allowUnsupportedSystem = true;
-              hostPlatform.system = arch;
-              buildPlatform.system = "x86_64-linux";
-            };
-          };
-          raspberryPiZeroW =
-            name:
-            inputs.nixpkgs-raspberrypi.lib.nixosSystem {
-              modules = [
-                "${inputs.nixpkgs-raspberrypi}/nixos/modules/installer/sd-card/sd-image-raspberrypi.nix"
-                (crossCompile "armv6l-linux")
-                ./nixos/profiles/rpi-zero-w
-                ./nixos/profiles/global.nix
-                ./nixos/profiles/disable-efi.nix
-                (./. + "/nixos/hosts/${name}")
-              ];
-              system = "armv6l-linux";
-            };
-          raspberryPiZeroWHosts = [ "slamdance" ];
           installerModules = [
             "${nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-graphical-gnome.nix"
             "${nixpkgs}/nixos/modules/installer/cd-dvd/channel.nix"
@@ -359,9 +337,6 @@
             system = "x86_64-linux";
           };
         }
-        // nixpkgs.lib.mapAttrs mkConfiguration self.nixosModules.machines
-        // builtins.listToAttrs (
-          map (n: nixpkgs.lib.nameValuePair n (raspberryPiZeroW n)) raspberryPiZeroWHosts
-        );
+        // nixpkgs.lib.mapAttrs mkConfiguration self.nixosModules.machines;
     };
 }
