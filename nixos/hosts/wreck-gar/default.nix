@@ -3,6 +3,7 @@
 
   imports = [
     ./hardware-configuration.nix
+    ../../profiles/btrfs.nix
     ./kodi-jellyfin.nix
   ];
 
