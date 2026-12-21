@@ -33,18 +33,20 @@
     bindMounts = (nixpkgs.lib.genAttrs devices (_: { })) // {
       "/sys/module".isReadOnly = true;
     };
-    config = {
-      networking.firewall.allowedTCPPorts = [ port ];
+    config =
+      { pkgs, ... }:
+      {
+        networking.firewall.allowedTCPPorts = [ port ];
 
-      # Strangely, package = pkgs.ollama.override { ... } didn't work
-      # inside the container, but rocmPackages is already set to
-      # rocmPackages_6.
-      services.ollama = {
-        enable = true;
-        acceleration = "rocm";
-        listenAddress = "0.0.0.0:${toString port}";
+        # Radeon 7900 XT (gfx1100) is officially supported by ROCm, so no
+        # rocmOverrideGfx is needed.
+        services.ollama = {
+          enable = true;
+          package = pkgs.ollama-rocm;
+          host = "0.0.0.0";
+          inherit port;
+        };
+        system.stateVersion = "24.05";
       };
-      system.stateVersion = "24.05";
-    };
   };
 }

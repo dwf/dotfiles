@@ -46,7 +46,6 @@
     # Project-specific nixpkgs pins.
     nixpkgs-raspberrypi.url = "github:NixOS/nixpkgs/adc7c6f1bbaa73cda26be2323353b63a05b42f61";
     nixpkgs-jupyterhub-pinned.url = "github:NixOS/nixpkgs/3c8a5fa9a699d6910bbe70490918f1a4adc1e462";
-    nixpkgs-ollama.url = "github:NixOS/nixpkgs/f173d0881eff3b21ebb29a2ef8bedbc106c86ea5";
 
     # numtide's llm-agents.nix: broad collection of agent CLIs incl. claude-code.
     # Deliberately NOT following our nixpkgs, to keep its binary cache hits (its
@@ -308,7 +307,7 @@
               jupyterhub
               ./nixos/profiles/remote-build.nix
               (import ./nixos/profiles/ollama.nix {
-                nixpkgs = inputs.nixpkgs-ollama;
+                inherit nixpkgs;
               })
             ];
             wreck-gar = [ ];
