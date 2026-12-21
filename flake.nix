@@ -143,7 +143,6 @@
                 [
                   null
                   "perceptor"
-                  "shockwave"
                   "skyquake"
                   "superion"
                   "wheeljack"
