@@ -7,7 +7,7 @@
 {
   imports = [
     ../.
-    ../../profiles/wayland.nix
+    ../../profiles/desktop
     ./audio.nix
     ./llama-nes.nix
     ./opencode.nix

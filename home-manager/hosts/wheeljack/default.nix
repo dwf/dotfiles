@@ -2,6 +2,6 @@
 {
   imports = [
     ../.
-    ../../profiles/wayland.nix
+    ../../profiles/desktop
   ];
 }

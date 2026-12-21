@@ -2,7 +2,7 @@
 {
   imports = [
     ../.
-    ../../profiles/wayland.nix
+    ../../profiles/desktop
   ];
 
   home.packages = with pkgs; [ calibre ];
