@@ -143,7 +143,6 @@
                 [
                   null
                   "perceptor"
-                  "skyquake"
                   "superion"
                   "wheeljack"
                   "soundwave"
@@ -224,16 +223,6 @@
     )
     // rec {
       nixosModules = rec {
-        # Hardware profile for MacBookPro11,1, used by skyquake.
-        hardware.macbook-pro-11-1 = {
-          imports = [
-            # Inherit generic Intel CPU and SSD configuration from nixos-hardware.
-            nixos-hardware.nixosModules.common-cpu-intel
-            nixos-hardware.nixosModules.common-pc-laptop-ssd
-            ./nixos/profiles/macbook-pro-11-1.nix
-          ];
-        };
-
         # Reusable Home Assistant guest service and VLAN-isolated container modules.
         home-assistant = {
           service = import ./nixos/modules/home-assistant/service.nix;
@@ -282,9 +271,6 @@
               ./nixos/modules/auto-abcde.nix
               tailscale-https-reverse-proxy
             ];
-            skyquake = [
-              hardware.macbook-pro-11-1
-            ];
             soundwave = [
               tailscale-https-reverse-proxy
             ];
@@ -326,11 +312,6 @@
           ];
         in
         {
-          # Build with `nix build .#nixosConfigurations.macbook-pro-11-1-installer.config.system.build.isoImage`
-          macbook-pro-11-1-installer = nixpkgs.lib.nixosSystem {
-            modules = installerModules ++ [ ./nixos/media/macbook-pro-11-1.nix ];
-            system = "x86_64-linux";
-          };
           installer-with-sshd = nixpkgs.lib.nixosSystem {
             modules = installerModules ++ [ ./nixos/media/with-sshd.nix ];
             system = "x86_64-linux";

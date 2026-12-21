@@ -14,7 +14,10 @@ independently useful. Right now that includes the following under
 
 | Flake target              |Description                                                                                     |
 |---------------------------|------------------------------------------------------------------------------------------------|
-|`hardware.macbook-pro-11-1`|Hardware profile customizing NixOS to my laptop, a `MacBookPro11,1` (Retina display, late 2014).|
+|`home-assistant.service`, `home-assistant.container`|Reusable Home Assistant guest service and VLAN-isolated container modules.|
+|`samsung-tv-reverse-proxy`|Caddy reverse proxy for a Samsung Smart TV's local control APIs.|
+|`tailscale-https-reverse-proxy`|Syntactic sugar for setting up HTTPS reverse proxy gateways with certificates provided by Tailscale.|
+|`vnc`|TigerVNC with noVNC web client frontend all managed by systemd.|
 
 
 I rebuild my NixOS system configurations with
