@@ -1,7 +1,6 @@
 { inputs, pkgs, ... }: {
   imports = [
     ../.
-    ../../profiles/zsh.nix
     ../../../vms/agentspace/claude/wrappers.nix
     ../../../vms/agentspace/agy/wrappers.nix
   ];
