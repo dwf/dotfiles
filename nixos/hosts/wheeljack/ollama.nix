@@ -1,26 +1,20 @@
 # Ollama in a container with ROCm support. Set OLLAMA_HOST=addr:port when
 # running ollama outside the container to talk to the container instance.
-{
-  nixpkgs,
-  hostAddress ? "10.233.10.1",
-  localAddress ? "10.233.10.2",
-  autoStart ? true,
-  devices ? [
+{ lib, ... }:
+let
+  hostAddress = "10.233.10.1";
+  localAddress = "10.233.10.2";
+  devices = [
     "/dev/dri/card0"
     "/dev/kfd"
     "/dev/dri/renderD128" # seems to only really need this one
-  ],
-  port ? 11434,
-  ...
-}:
+  ];
+  port = 11434;
+in
 {
   containers.ollama = {
-    inherit
-      nixpkgs
-      autoStart
-      hostAddress
-      localAddress
-      ;
+    autoStart = true;
+    inherit hostAddress localAddress;
     privateNetwork = true;
     allowedDevices =
       let
@@ -30,7 +24,7 @@
         };
       in
       map deviceDescr devices;
-    bindMounts = (nixpkgs.lib.genAttrs devices (_: { })) // {
+    bindMounts = (lib.genAttrs devices (_: { })) // {
       "/sys/module".isReadOnly = true;
     };
     config =

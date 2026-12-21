@@ -279,10 +279,6 @@
             ];
             wheeljack = [
               tailscale-https-reverse-proxy
-              ./nixos/profiles/remote-build.nix
-              (import ./nixos/profiles/ollama.nix {
-                inherit nixpkgs;
-              })
             ];
             wreck-gar = [ ];
           };
