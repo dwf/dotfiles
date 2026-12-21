@@ -45,7 +45,6 @@
 
     # Project-specific nixpkgs pins.
     nixpkgs-raspberrypi.url = "github:NixOS/nixpkgs/adc7c6f1bbaa73cda26be2323353b63a05b42f61";
-    nixpkgs-jupyterhub-pinned.url = "github:NixOS/nixpkgs/3c8a5fa9a699d6910bbe70490918f1a4adc1e462";
 
     # numtide's llm-agents.nix: broad collection of agent CLIs incl. claude-code.
     # Deliberately NOT following our nixpkgs, to keep its binary cache hits (its
@@ -255,14 +254,6 @@
 
         machines =
           let
-            jupyterhub =
-              args:
-              import ./nixos/profiles/jupyterhub.nix (
-                args
-                // {
-                  pkgs = inputs.nixpkgs-jupyterhub-pinned.legacyPackages.x86_64-linux;
-                }
-              );
             mkMachine =
               name: modules:
               [
@@ -304,7 +295,6 @@
             ];
             wheeljack = [
               tailscale-https-reverse-proxy
-              jupyterhub
               ./nixos/profiles/remote-build.nix
               (import ./nixos/profiles/ollama.nix {
                 inherit nixpkgs;
