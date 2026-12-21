@@ -9,6 +9,7 @@
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ./ext4-sdcard.nix
+    ../../profiles/btrfs.nix
     ../../profiles/desktop.nix
     ./framework-amd.nix
     ../../profiles/laptop.nix

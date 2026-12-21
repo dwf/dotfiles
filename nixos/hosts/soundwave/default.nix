@@ -4,6 +4,7 @@
     ../../profiles/desktop.nix
     ../../profiles/zsh.nix
     ./hardware-configuration.nix
+    ../../profiles/btrfs.nix
   ];
 
   boot = {

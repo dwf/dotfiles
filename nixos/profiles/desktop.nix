@@ -6,7 +6,6 @@
 }:
 {
   imports = [
-    ./btrfs.nix # TODO(dwf): better place for this
     inputs.niri-flake.nixosModules.niri
   ];
 
