@@ -17,9 +17,6 @@ in
   };
 
   boot = {
-    # For building images for Raspberry Pi Zero W.
-    binfmt.emulatedSystems = [ "armv6l-linux" ];
-
     extraModulePackages = with config.boot.kernelPackages; [ rtl88x2bu ];
 
     # Serial console on GPIO, even though I'm not using it currently.

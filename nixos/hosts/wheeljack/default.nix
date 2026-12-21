@@ -67,12 +67,6 @@
       };
       availableKernelModules = [ "igc" ];
     };
-
-    binfmt.emulatedSystems = [
-      "armv6l-linux"
-      "armv7l-linux"
-      "aarch64-linux"
-    ];
   };
 
   swapDevices = [
