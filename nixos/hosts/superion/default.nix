@@ -6,6 +6,7 @@
 
 {
   imports = [
+    ../../profiles/global.nix
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ./ext4-sdcard.nix

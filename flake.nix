@@ -64,16 +64,15 @@
     {
       homeManagerModules = {
         profiles = {
-          bat = import ./home-manager/profiles/bat.nix;
-          eza = import ./home-manager/profiles/eza.nix;
-          fzf = import ./home-manager/profiles/fzf;
-          git = import ./home-manager/profiles/git.nix;
-          i3 = import ./home-manager/profiles/x11/i3.nix;
-          starship = import ./home-manager/profiles/starship;
-          tmux = import ./home-manager/profiles/tmux;
-          vivid = import ./home-manager/profiles/vivid.nix;
-          zoxide = import ./home-manager/profiles/zoxide.nix;
-          zsh = import ./home-manager/profiles/zsh.nix;
+          bat = ./home-manager/profiles/bat.nix;
+          eza = ./home-manager/profiles/eza.nix;
+          fzf = ./home-manager/profiles/fzf;
+          git = ./home-manager/profiles/git.nix;
+          starship = ./home-manager/profiles/starship;
+          tmux = ./home-manager/profiles/tmux;
+          vivid = ./home-manager/profiles/vivid.nix;
+          zoxide = ./home-manager/profiles/zoxide.nix;
+          zsh = ./home-manager/profiles/zsh.nix;
         };
       };
     }
@@ -98,26 +97,15 @@
             with nixpkgs.lib;
             let
               user = "dwf";
+              # Each host file declares all of its own imports (user, home
+              # directory, neovim, ...); flake inputs arrive as the `inputs`
+              # extra special arg.
               mkHome =
-                {
-                  hostname ? null,
-                  username ? user,
-                  stateVersion ? "21.11",
-                  homePath ? "/home",
-                  homeDirectory ? "${homePath}/${username}",
-                  nixpkgs ? inputs.nixpkgs,
-                  includeNvim ? hostname != null,
-                }:
+                { hostname ? null }:
                 home-manager.lib.homeManagerConfiguration {
-                  pkgs = nixpkgs.legacyPackages.${system};
+                  inherit pkgs;
                   modules = [
                     (if hostname == null then ./home-manager/hosts else ./home-manager/hosts/${hostname})
-                    {
-                      home = {
-                        inherit username homeDirectory stateVersion;
-                        packages = optionals includeNvim [ neovim ];
-                      };
-                    }
                   ];
                   # hostName: for host-generic modules that want it (e.g.
                   # vms/agentspace/*/wrappers.nix) but can't read it off
@@ -221,97 +209,54 @@
         };
       }
     )
-    // rec {
-      nixosModules = rec {
+    // {
+      # Exported as paths (not imported functions) so that importing one both
+      # here and from another flake deduplicates instead of redeclaring options.
+      nixosModules = {
         # Reusable Home Assistant guest service and VLAN-isolated container modules.
         home-assistant = {
-          service = import ./nixos/modules/home-assistant/service.nix;
-          container = import ./nixos/modules/home-assistant/container.nix;
+          service = ./nixos/modules/home-assistant/service.nix;
+          container = ./nixos/modules/home-assistant/container.nix;
         };
 
         # Caddy reverse proxy for a Samsung Smart TV's local control APIs.
-        samsung-tv-reverse-proxy = import ./nixos/modules/samsung-tv-reverse-proxy.nix;
+        samsung-tv-reverse-proxy = ./nixos/modules/samsung-tv-reverse-proxy.nix;
 
         # Syntactic sugar for setting up HTTPS reverse proxy gateways with
         # certificates provided by Tailscale.
-        tailscale-https-reverse-proxy = import ./nixos/modules/tailscale-https.nix;
+        tailscale-https-reverse-proxy = ./nixos/modules/tailscale-https.nix;
 
         # TigerVNC with noVNC web client frontend all managed by systemd.
-        vnc = import ./nixos/modules/vnc.nix;
+        vnc = ./nixos/modules/vnc.nix;
 
-        machines =
-          let
-            mkMachine =
-              name: modules:
-              [
-                { system.configurationRevision = nixpkgs.lib.mkIf (self ? rev) self.rev; }
-                ./nixos/profiles/global.nix
-                (./. + "/nixos/hosts/${name}")
-              ]
-              ++ modules;
-          in
-          nixpkgs.lib.mapAttrs mkMachine {
-            bumblebee = [
-              tailscale-https-reverse-proxy
-              vnc
-            ];
-            cliffjumper = [
-              ./nixos/profiles/disable-efi.nix
-              "${nixpkgs}/nixos/modules/virtualisation/google-compute-image.nix"
-            ];
-            kup = [ ];
-            perceptor = [
-              tailscale-https-reverse-proxy
-              home-assistant.container
-            ];
-            shockwave = [
-              ./nixos/profiles/disable-efi.nix
-              nixos-hardware.nixosModules.raspberry-pi-4
-              nixos-hardware.nixosModules.common-pc-ssd
-              ./nixos/modules/auto-abcde.nix
-              tailscale-https-reverse-proxy
-            ];
-            soundwave = [
-              tailscale-https-reverse-proxy
-            ];
-            superion = [
-              nixos-hardware.nixosModules.framework-13-7040-amd
-            ];
-            wheeljack = [
-              tailscale-https-reverse-proxy
-            ];
-            wreck-gar = [ ];
-          };
+        # Each host's module list. Hosts declare all of their own imports
+        # (global.nix, modules, nixos-hardware, ...), so this is just the host
+        # directory; it stays a list so other flakes can append to it.
+        machines = nixpkgs.lib.genAttrs [
+          "bumblebee"
+          "cliffjumper"
+          "kup"
+          "perceptor"
+          "shockwave"
+          "soundwave"
+          "superion"
+          "wheeljack"
+          "wreck-gar"
+        ] (name: [ (./nixos/hosts + "/${name}") ]);
       };
+
+      # Modules that need flake inputs get them via the `inputs` special arg.
       nixosConfigurations =
         let
           mkConfiguration =
-            name: modules:
-            let
-              defaultSystem = "x86_64-linux";
-              systemOverrides = {
-                shockwave = "aarch64-linux";
-              };
-            in
+            _name: modules:
             nixpkgs.lib.nixosSystem {
               inherit modules;
-              system =
-                if (builtins.hasAttr name systemOverrides) then
-                  (builtins.getAttr name systemOverrides)
-                else
-                  defaultSystem;
-              specialArgs = { inherit nixosModules inputs; };
+              specialArgs = { inherit inputs; };
             };
-          installerModules = [
-            "${nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-graphical-gnome.nix"
-            "${nixpkgs}/nixos/modules/installer/cd-dvd/channel.nix"
-          ];
         in
         {
-          installer-with-sshd = nixpkgs.lib.nixosSystem {
-            modules = installerModules ++ [ ./nixos/media/with-sshd.nix ];
-            system = "x86_64-linux";
-          };
+          installer-with-sshd = mkConfiguration "installer-with-sshd" [ ./nixos/media/with-sshd.nix ];
         }
         // nixpkgs.lib.mapAttrs mkConfiguration self.nixosModules.machines;
     };

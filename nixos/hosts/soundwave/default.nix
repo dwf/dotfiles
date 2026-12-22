@@ -1,6 +1,8 @@
 { lib, pkgs, ... }:
 {
   imports = [
+    ../../profiles/global.nix
+    ../../modules/tailscale-https.nix
     ../../profiles/desktop.nix
     ../../profiles/zsh.nix
     ./hardware-configuration.nix

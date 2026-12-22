@@ -1,9 +1,16 @@
 # Config inherited by every single machine I manage with this repository.
-{ lib, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 let
   hosts = import ../../metadata/hosts.nix;
 in
 {
+  system.configurationRevision = lib.mkIf (inputs.self ? rev) inputs.self.rev;
+
   nixpkgs.config.allowUnfree = true;
 
   # Enable flakes.

@@ -2,6 +2,8 @@
 
 {
   imports = [
+    ../../profiles/global.nix
+    ../../modules/tailscale-https.nix
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ../../profiles/amd.nix
@@ -11,6 +13,8 @@
     ./ollama.nix
     ./remote-build.nix
   ];
+
+  nixpkgs.hostPlatform = "x86_64-linux";
 
   networking = {
     firewall.trustedInterfaces = [ "tailscale0" ];

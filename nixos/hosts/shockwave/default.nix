@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
 let
   kernelModules = [
     "i2c-dev"
@@ -7,6 +12,12 @@ let
 in
 {
   imports = [
+    ../../profiles/global.nix
+    ../../profiles/disable-efi.nix
+    inputs.nixos-hardware.nixosModules.raspberry-pi-4
+    inputs.nixos-hardware.nixosModules.common-pc-ssd
+    ../../modules/auto-abcde.nix
+    ../../modules/tailscale-https.nix
     ./hardware-configuration.nix
     ./scanner.nix
   ];

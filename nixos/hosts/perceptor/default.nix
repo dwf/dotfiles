@@ -2,6 +2,8 @@
   boot.initrd.luks.devices.cryptroot.tryEmptyPassphrase = true;
 
   imports = [
+    ../../profiles/global.nix
+    ../../modules/tailscale-https.nix
     ./hardware-configuration.nix
     ../../profiles/btrfs.nix
     ../../profiles/zsh.nix

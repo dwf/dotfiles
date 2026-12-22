@@ -1,5 +1,12 @@
-{ lib, pkgs, ... }: {
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
+{
   imports = [
+    inputs.nixos-hardware.nixosModules.framework-13-7040-amd
     ../../profiles/amd.nix
   ];
   boot.kernelParams = [

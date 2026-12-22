@@ -1,6 +1,7 @@
 { inputs, pkgs, ... }: {
   imports = [
     ../.
+    ../../profiles/neovim.nix
     ../../../vms/agentspace/claude/wrappers.nix
     ../../../vms/agentspace/agy/wrappers.nix
   ];

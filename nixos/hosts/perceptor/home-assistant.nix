@@ -11,6 +11,8 @@
 # the container at `/var/lib/hass` with a pinned static `hass` UID/GID.
 { ... }:
 {
+  imports = [ ../../modules/home-assistant/container.nix ];
+
   services.home-assistant-containers.hass-stage = {
     enable = true;
     hostName = "homeassistant-staging";

@@ -7,6 +7,7 @@
 {
   imports = [
     ../.
+    ../../profiles/neovim.nix
     ../../profiles/desktop
     ./audio.nix
     ./llama-nes.nix

@@ -51,6 +51,10 @@ in
   };
 
   home = {
+    username = "dwf";
+    homeDirectory = "/home/dwf";
+    stateVersion = "21.11";
+
     packages = [
       (pkgs.writeShellScriptBin "wol" (
         # You actually need this readFile as you need text, not a storepath reference, which is

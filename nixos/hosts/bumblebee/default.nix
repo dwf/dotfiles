@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  nixosModules,
   pkgs,
   ...
 }:
@@ -11,9 +10,14 @@ let
 in
 {
   imports = [
+    ../../profiles/global.nix
+    ../../modules/tailscale-https.nix
+    ../../modules/vnc.nix
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
   ];
+
+  nixpkgs.hostPlatform = "x86_64-linux";
 
   networking = {
     hostName = "bumblebee";
@@ -35,7 +39,7 @@ in
       { pkgs, ... }:
       {
         environment.systemPackages = [ pkgs.kmod ];
-        imports = [ nixosModules.tailscale-https-reverse-proxy ];
+        imports = [ ../../modules/tailscale-https.nix ];
         services = {
           miniflux = {
             enable = true;
