@@ -4,7 +4,7 @@
     flake-utils.url = "github:numtide/flake-utils";
 
     # Pin centrally to nixpkgs stable, home-manager / nixvim follow suit.
-    nixpkgs.url = "github:nixos/nixpkgs/965cbb1e0e40413ce3c4738929a2a4eb1375b51a";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
