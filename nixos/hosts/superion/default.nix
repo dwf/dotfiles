@@ -42,6 +42,9 @@
   fileSystems."/nix".options = [ "noatime" ];
 
   hardware.flipperzero.enable = true;
+  # udev rules for flashing/live training ZSA keyboards (Ergodox EZ), granted
+  # to the logged-in seat user via uaccess.
+  hardware.keyboard.zsa.enable = true;
 
   # This didn't get added to hardware-configuration.nix, for some reason.
   boot.initrd.luks.devices."cryptswap".device =
