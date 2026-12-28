@@ -8,16 +8,20 @@
   programs = {
     fzf = {
       enable = true;
-      fileWidgetCommand = "fd --type f --color=always";
-      fileWidgetOptions = [
-        "--ansi"
-        "--preview '${pkgs.bat}/bin/bat --color=always {}'"
-      ];
-      changeDirWidgetCommand = "fd --type d --color=always";
-      changeDirWidgetOptions = [
-        "--ansi"
-        "--preview '${pkgs.eza}/bin/eza --color=always --group-directories-first --icons -F {} -1'"
-      ];
+      fileWidget = {
+        command = "fd --type f --color=always";
+        options = [
+          "--ansi"
+          "--preview '${pkgs.bat}/bin/bat --color=always {}'"
+        ];
+      };
+      changeDirWidget = {
+        command = "fd --type d --color=always";
+        options = [
+          "--ansi"
+          "--preview '${pkgs.eza}/bin/eza --color=always --group-directories-first --icons -F {} -1'"
+        ];
+      };
     };
     bash = lib.mkIf config.programs.fzf.enableBashIntegration {
       initExtra = lib.mkAfter (builtins.readFile ./ripgrep.sh);

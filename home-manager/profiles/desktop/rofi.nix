@@ -2,8 +2,6 @@
 {
   programs.rofi = {
     enable = true;
-    font = lib.mkDefault "DejaVu Sans Mono 8";
-    terminal = "alacritty";
     theme = "Arc-Dark";
     plugins = lib.mkDefault (
       with pkgs;
@@ -12,7 +10,9 @@
         rofi-emoji
       ]
     );
-    extraConfig = {
+    settings = {
+      font = lib.mkDefault "DejaVu Sans Mono 8";
+      terminal = "alacritty";
       modi = lib.concatStringsSep "," [
         "calc"
         "drun"

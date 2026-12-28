@@ -38,7 +38,6 @@
 
   nixpkgs.overlays = [
     inputs.niri-flake.overlays.niri
-    (import ../../../overlays/prusa-slicer.nix)
   ];
 
   # Larger cursor for the laptop's HiDPI panel.
