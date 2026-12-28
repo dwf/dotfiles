@@ -10,12 +10,14 @@
 let
   inherit (inputs.niri-flake.lib) kdl;
 
+  dell = "Dell Inc. DELL S2725QS 9RBGT84";
+
   # Output name -> extra KDL nodes for that output's `layout {}` block.
   outputLayouts = {
     "eDP-1" = [
       (kdl.plain "default-column-width" [ (kdl.leaf "proportion" 0.5) ])
     ];
-    "Dell Inc. DELL S2725QS 9RBGT84" = [
+    ${dell} = [
       (kdl.plain "default-column-width" [ (kdl.leaf "proportion" 0.25) ])
       (kdl.plain "preset-column-widths" (
         map (kdl.leaf "proportion") [
@@ -44,8 +46,21 @@ in
 {
   programs.niri = {
     settings = {
-      # Ensure each output in outputLayouts gets an `output` node to extend.
-      outputs = lib.mapAttrs (_: _: { }) outputLayouts;
+      outputs = lib.mkMerge [
+        # Ensure each output in outputLayouts gets an `output` node to extend.
+        (lib.mapAttrs (_: _: { }) outputLayouts)
+        {
+          # TODO: The Dell also supports VRR. If games or video players end up
+          # on it, consider `variable-refresh-rate = "on-demand"` here plus a
+          # `variable-refresh-rate = true` window rule for those apps; niri's
+          # own animations don't need it at a fixed 120 Hz.
+          ${dell}.mode = {
+            width = 3840;
+            height = 2160;
+            refresh = 120.0;
+          };
+        }
+      ];
 
       # Other apps open at the same width on every output, overriding the
       # per-output defaults above.
