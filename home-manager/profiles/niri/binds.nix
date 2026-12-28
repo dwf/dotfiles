@@ -19,11 +19,14 @@
     in
     {
       # Lock the screen.
-      "Mod+Alt+L".action.spawn = [
-        "sh"
-        "-c"
-        "pidof swaylock || swaylock -f -n -c 000000 && niri msg action power-off-monitors"
-      ];
+      "Mod+Alt+L" = {
+        hotkey-overlay.title = "Lock Screen";
+        action.spawn = [
+          "sh"
+          "-c"
+          "pidof swaylock || swaylock -f -n -c 000000 && niri msg action power-off-monitors"
+        ];
+      };
 
       # App spawning
       "Mod+Return".action.spawn = "alacritty";
