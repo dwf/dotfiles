@@ -1,6 +1,14 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
-  lockCmd = "pidof swaylock || ${pkgs.swaylock}/bin/swaylock -f -n -c 000000";
+  # swayidle runs its commands with a PATH holding only bash (see the
+  # home-manager swayidle module), so every command needs an absolute path.
+  niri = lib.getExe config.programs.niri.package;
+  lockCmd = "${pkgs.procps}/bin/pidof swaylock || ${lib.getExe pkgs.swaylock} -f -n -c 000000";
 in
 {
   imports = [
@@ -42,8 +50,8 @@ in
         }
         {
           timeout = 180;
-          command = "niri msg action power-off-monitors";
-          resumeCommand = "niri msg action power-on-monitors";
+          command = "${niri} msg action power-off-monitors";
+          resumeCommand = "${niri} msg action power-on-monitors";
         }
         # {
         #   timeout = 60;
