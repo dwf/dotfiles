@@ -29,9 +29,20 @@
       };
 
       # App spawning
-      "Mod+Return".action.spawn = "alacritty";
-      "Mod+d".action.spawn = s "rofi -show drun";
-      "Mod+Shift+d".action.spawn = s "rofi -show run";
+      "Mod+Return" = {
+        hotkey-overlay.title = "Open a Terminal: alacritty";
+        action.spawn = "alacritty";
+      };
+      "Mod+d" = {
+        hotkey-overlay.title = "Run an Application: rofi";
+        action.spawn = s "rofi -show drun";
+      };
+      "Mod+Shift+d" = {
+        hotkey-overlay.title = "Run a Command: rofi";
+        action.spawn = s "rofi -show run";
+      };
+
+      "Mod+Shift+Slash".action = show-hotkey-overlay;
 
       # Media keys
       XF86MonBrightnessUp = {
@@ -120,7 +131,6 @@
       # Expel focused window from column (make it its own column)
       "Mod+Period".action = expel-window-from-column;
 
-      # Quit niri
       "Mod+Shift+Q".action = close-window;
       # Quit niri
       "Mod+Control+Backspace".action = quit;
