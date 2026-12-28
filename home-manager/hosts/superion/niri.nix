@@ -17,6 +17,15 @@ let
     ];
     "Dell Inc. DELL S2725QS 9RBGT84" = [
       (kdl.plain "default-column-width" [ (kdl.leaf "proportion" 0.25) ])
+      (kdl.plain "preset-column-widths" (
+        map (kdl.leaf "proportion") [
+          (1.0 / 4)
+          (1.0 / 3)
+          (1.0 / 2)
+          (2.0 / 3)
+          (3.0 / 4)
+        ]
+      ))
     ];
   };
 
