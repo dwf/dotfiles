@@ -50,27 +50,34 @@ in
         # Ensure each output in outputLayouts gets an `output` node to extend.
         (lib.mapAttrs (_: _: { }) outputLayouts)
         {
-          # TODO: The Dell also supports VRR. If games or video players end up
-          # on it, consider `variable-refresh-rate = "on-demand"` here plus a
-          # `variable-refresh-rate = true` window rule for those apps; niri's
-          # own animations don't need it at a fixed 120 Hz.
-          ${dell}.mode = {
-            width = 3840;
-            height = 2160;
-            refresh = 120.0;
+          ${dell} = {
+            mode = {
+              width = 3840;
+              height = 2160;
+              refresh = 120.0;
+            };
+            # VRR only while a window matching a `variable-refresh-rate`
+            # rule (below) is on it; niri's own animations don't need it at
+            # a fixed 120 Hz.
+            variable-refresh-rate = "on-demand";
           };
         }
       ];
 
-      # Other apps open at the same width on every output, overriding the
-      # per-output defaults above.
       window-rules = [
         {
+          # Other apps open at the same width on every output, overriding
+          # the per-output defaults above.
           matches = [ ];
           excludes = [
             { app-id = "^Alacritty$"; }
           ];
           default-column-width.proportion = 0.5;
+        }
+        {
+          # Steam games (Proton/XWayland ones report steam_app_<appid>).
+          matches = [ { app-id = "^steam_app_"; } ];
+          variable-refresh-rate = true;
         }
       ];
     };
