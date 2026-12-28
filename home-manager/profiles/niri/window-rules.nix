@@ -6,14 +6,6 @@
     }
     {
       matches = [
-        { app-id = "Alacritty"; }
-      ];
-      default-column-width = {
-        proportion = 0.5;
-      };
-    }
-    {
-      matches = [
         {
           app-id = "^steam$";
           title = "^notificationtoasts.*$";

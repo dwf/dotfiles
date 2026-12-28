@@ -11,6 +11,7 @@
     ../../profiles/desktop
     ./audio.nix
     ./llama-nes.nix
+    ./niri.nix
     ./opencode.nix
     # `claude-vm`/`agy-vm` wrappers for the agentspace microVMs (the apps
     # they run live alongside in vms/agentspace/<name>/apps.nix, imported by
