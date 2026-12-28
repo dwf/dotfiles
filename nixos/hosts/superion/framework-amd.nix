@@ -53,8 +53,9 @@ in
     };
   };
 
-  security.pam.services.swaylock.rules.auth.skip-fprintd-lid-closed =
-    skipFprintdWhenLidClosed "swaylock";
+  security.pam.services = lib.genAttrs [ "swaylock" "sudo" ] (service: {
+    rules.auth.skip-fprintd-lid-closed = skipFprintdWhenLidClosed service;
+  });
 
   powerManagement = {
     cpuFreqGovernor = lib.mkDefault "powersave";
