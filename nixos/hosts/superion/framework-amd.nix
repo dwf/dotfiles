@@ -66,10 +66,28 @@ in
 
   powerManagement = {
     cpuFreqGovernor = lib.mkDefault "powersave";
-    powertop.enable = true; # Run powertop on boot
+    powertop = {
+      enable = true; # Run powertop on boot
+      # --auto-tune overrides the udev rule below for devices already
+      # connected at boot; replay it afterwards.
+      postStart = ''
+        ${config.systemd.package}/bin/udevadm trigger --settle --action=change \
+          --subsystem-match=usb --attr-match=bInterfaceClass=03
+      '';
+    };
   };
 
   services = {
+    # powertop --auto-tune autosuspends every USB device. Suspended, input
+    # devices and the hubs in front of them lose the events that wake them:
+    # stuck keys (missing releases), and mice that ignore motion until a
+    # click. Keep devices with an HID boot keyboard (01) or mouse (02)
+    # interface awake; a hub can't suspend while a device below it is
+    # active, so the hubs in between stay awake too.
+    udev.extraRules = ''
+      ACTION=="add|change", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", ATTR{bInterfaceClass}=="03", ATTR{bInterfaceProtocol}=="0[12]", RUN+="${pkgs.runtimeShell} -c 'echo on > /sys%p/../power/control'"
+    '';
+
     blueman.enable = true;
     fprintd.enable = true;
     power-profiles-daemon.enable = true;
