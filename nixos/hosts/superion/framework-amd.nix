@@ -53,9 +53,16 @@ in
     };
   };
 
-  security.pam.services = lib.genAttrs [ "swaylock" "sudo" ] (service: {
-    rules.auth.skip-fprintd-lid-closed = skipFprintdWhenLidClosed service;
-  });
+  security.pam.services =
+    lib.genAttrs [ "swaylock" "sudo" ] (service: {
+      rules.auth.skip-fprintd-lid-closed = skipFprintdWhenLidClosed service;
+    })
+    // {
+      # Password-only login (greetd/tuigreet substacks login's auth): a
+      # fingerprint login never hands pam_gnome_keyring a password, leaving
+      # the keyring locked.
+      login.fprintAuth = false;
+    };
 
   powerManagement = {
     cpuFreqGovernor = lib.mkDefault "powersave";
