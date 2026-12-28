@@ -39,8 +39,7 @@ in
     "cpufreq.default_governor=powersave"
     "initcall_blacklist=cpufreq_gov_userspace_init,cpufreq_gov_performance_init"
     "pcie_aspm=force"
-    "pc"
-    "ie_aspm.policy=powersupersave"
+    "pcie_aspm.policy=powersupersave"
   ];
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
