@@ -87,9 +87,9 @@ in
     avahi = {
       enable = lib.mkDefault true;
       nssmdns4 = true;
-      publish = {
-        enable = true;
-        addresses = true;
+      settings.publish = {
+        disable-publishing = false;
+        publish-addresses = true;
       };
     };
   };

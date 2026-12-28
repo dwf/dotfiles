@@ -74,7 +74,7 @@ in with lib; {
         requires = [ "network-pre.target" ];
         serviceConfig = {
           ExecStart = ''
-            ${pkgs.xorg.xinit}/bin/xinit \
+            ${pkgs.xinit}/bin/xinit \
               ${cfg.xsession} -- ${pkgs.tigervnc}/bin/Xvnc \
               :1 \
               PasswordFile=${cfg.vncWorkingDirectory}/vncpasswd \

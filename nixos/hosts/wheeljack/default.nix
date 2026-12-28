@@ -38,7 +38,7 @@
   boot.kernelPackages = pkgs.linuxPackages_latest; # For bluetooth driver
 
   hardware = {
-    opengl.enable = true;
+    graphics.enable = true;
     bluetooth.enable = true;
   };
 

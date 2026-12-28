@@ -68,10 +68,7 @@ in
       enable = true;
       appName = "gitea@${hostName}";
       settings = {
-        server = rec {
-          DOMAIN = "${hostName}.${tailscaleDomain}";
-          ROOT_URL = "https://${DOMAIN}/git";
-        };
+        server.ROOT_URL = "https://${hostName}.${tailscaleDomain}/git";
         "markup.jupyter" = {
           ENABLED = true;
           FILE_EXTENSIONS = ".ipynb";

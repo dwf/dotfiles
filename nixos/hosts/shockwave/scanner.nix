@@ -16,7 +16,7 @@
 #     ocrmypdf -i -r -d -O 3 out.pdf final.pdf
 { lib, pkgs, ... }:
 let
-  brscan4-supported = builtins.elem pkgs.system [ "i686-linux" "x86_64-linux" ];
+  brscan4-supported = builtins.elem pkgs.stdenv.hostPlatform.system [ "i686-linux" "x86_64-linux" ];
 in
 {
   hardware.sane = {
