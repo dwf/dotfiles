@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -12,6 +13,13 @@ let
   profileSwitchScript = pkgs.replaceVars ./easyeffects-switch.sh {
     inherit icon;
   };
+  # Volume/mute for the output actually in use; see volume-target.jq for why
+  # that isn't simply the default sink while EasyEffects runs.
+  volumeKey = pkgs.writeShellScript "volume-key" ''
+    target=$(${pkgs.pipewire}/bin/pw-dump | ${lib.getExe pkgs.jq} -r -f ${./volume-target.jq})
+    exec ${config.services.swayosd.package}/bin/swayosd-client --output-volume "$1" \
+      ''${target:+--device "$target"}
+  '';
   toggleEasyEffects = pkgs.writeShellScript "toggle-easyeffects" ''
     if systemctl is-active --quiet --user easyeffects; then
       systemctl stop --user easyeffects
@@ -36,24 +44,30 @@ in
   };
 
   programs.niri.settings.binds =
-    # Controlling the default sink doesn't work when EasyEffects is enabled,
-    # manually so specify the audio device.
     let
-      defaultAudioDevice = "alsa_output.pci-0000_c1_00.6.analog-stereo";
       s = lib.splitString " ";
     in
     {
       XF86AudioRaiseVolume = {
         allow-when-locked = true;
-        action.spawn = s "swayosd-client --output-volume raise --device ${defaultAudioDevice}";
+        action.spawn = [
+          "${volumeKey}"
+          "raise"
+        ];
       };
       XF86AudioLowerVolume = {
         allow-when-locked = true;
-        action.spawn = s "swayosd-client --output-volume lower --device ${defaultAudioDevice}";
+        action.spawn = [
+          "${volumeKey}"
+          "lower"
+        ];
       };
       XF86AudioMute = {
         allow-when-locked = true;
-        action.spawn = s "swayosd-client --output-volume mute-toggle --device ${defaultAudioDevice}";
+        action.spawn = [
+          "${volumeKey}"
+          "mute-toggle"
+        ];
       };
       "Shift+XF86AudioLowerVolume".action.spawn = s "${toggleEasyEffects}";
       "Shift+XF86AudioRaiseVolume".action.spawn = s "sh ${profileSwitchScript}";
