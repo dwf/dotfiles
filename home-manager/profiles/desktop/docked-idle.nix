@@ -1,8 +1,12 @@
 # Closed-lid docking relies on logind seeing an external display, but the
-# monitor can drop its hotplug signal in standby. Once swayidle powers the
-# monitors off, logind's periodic lid recheck then finds no external display
-# and suspends. While the monitors are idle-off, block logind's lid handling
-# if we were docked going in, until activity resumes or mains power goes away.
+# monitor can drop its hotplug signal in standby. Once the monitors are
+# powered off (by swayidle, or by the lock binding in ../niri/binds.nix),
+# logind's periodic lid recheck then finds no external display and suspends.
+#
+# Whenever the monitors are about to be powered off, block logind's lid
+# handling if we're docked, until activity resumes (powered-off monitors
+# imply idleness, since any input powers them back on) or mains power goes
+# away. Undocked, a closed lid suspends as usual. Harmless without a lid.
 { lib, pkgs, ... }:
 let
   systemd = "${pkgs.systemd}/bin";
@@ -29,7 +33,7 @@ let
 in
 {
   systemd.user.services.lid-inhibit-docked-idle = {
-    Unit.Description = "Block lid suspend while docked and monitors are idle-off";
+    Unit.Description = "Block lid suspend while docked and monitors are off";
     Service = {
       Type = "simple";
       ExecCondition = isDocked;
@@ -44,12 +48,17 @@ in
     };
   };
 
-  # One second ahead of the profile's 180 s power-off-monitors timeout, so
-  # Docked is checked while the external monitor is still awake.
   services.swayidle.timeouts = [
+    # One second ahead of power-off-monitors at 180 s (./default.nix).
     {
       timeout = 179;
       command = "${systemd}/systemctl --user start ${unit}";
+    }
+    # Fires only to arm `resume`: stop on the first activity after a short
+    # idle spell, which covers both the idle path and the lock binding.
+    {
+      timeout = 10;
+      command = "true";
       resumeCommand = "${systemd}/systemctl --user stop ${unit}";
     }
   ];

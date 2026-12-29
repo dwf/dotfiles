@@ -10,7 +10,6 @@
     ../../profiles/neovim.nix
     ../../profiles/desktop
     ./audio.nix
-    ./docked-idle.nix
     ./llama-nes.nix
     ./niri.nix
     ./opencode.nix

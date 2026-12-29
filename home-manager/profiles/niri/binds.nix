@@ -18,13 +18,20 @@
       s = lib.splitString " ";
     in
     {
-      # Lock the screen.
+      # Lock the screen and power off the monitors, blocking lid suspend in
+      # between if docked (see ../desktop/docked-idle.nix): after the lock,
+      # so swayidle's stop-on-activity for this key press has already run,
+      # and before the power-off, while the external monitor is still awake.
       "Mod+Alt+L" = {
         hotkey-overlay.title = "Lock Screen";
         action.spawn = [
           "sh"
           "-c"
-          "pidof swaylock || swaylock -f -n -c 000000 && niri msg action power-off-monitors"
+          (lib.concatStringsSep " " [
+            "{ pidof swaylock || swaylock -f -n -c 000000; } && {"
+            "systemctl --user start lid-inhibit-docked-idle.service;"
+            "niri msg action power-off-monitors; }"
+          ])
         ];
       };
 

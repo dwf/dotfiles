@@ -15,6 +15,7 @@ in
     ./apps.nix
     ./color-temperature.nix
     ./cursors.nix
+    ./docked-idle.nix
     ./keychain.nix
     ./rofi.nix
     ./waybar.nix
