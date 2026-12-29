@@ -31,16 +31,41 @@ let
   '';
 in
 {
-  home.file.".local/share/easyeffects/output".source = pkgs.fetchFromGitHub {
-    owner = "ceiphr";
-    repo = "ee-framework-presets";
-    rev = "27885fe00c97da7c441358c7ece7846722fd12fa";
-    hash = "sha256-z2WmozMDMUkiAd+BEc/5+DHgFXDbw3FdsvBwgIj0JmI=";
+  # Linked file by file (recursive) so extraPresets can add to the directory.
+  xdg.dataFile."easyeffects/output" = {
+    source = pkgs.fetchFromGitHub {
+      owner = "ceiphr";
+      repo = "ee-framework-presets";
+      rev = "27885fe00c97da7c441358c7ece7846722fd12fa";
+      hash = "sha256-z2WmozMDMUkiAd+BEc/5+DHgFXDbw3FdsvBwgIj0JmI=";
+    };
+    recursive = true;
   };
+
+  # The Framework presets EQ the laptop's speakers: autoload one for the
+  # speaker route only, and a flat preset for every other output (headphone
+  # jack, Bluetooth, ...). EasyEffects keys autoload files on the sink's
+  # node.name and its active route's description.
+  # List route descriptions with:
+  #   pw-dump | jq -r '.[].info.params.Route[]?.description'
+  xdg.dataFile."easyeffects/autoload/output/alsa_output.pci-0000_c1_00.6.analog-stereo:Speakers.json".text =
+    builtins.toJSON {
+      device = "alsa_output.pci-0000_c1_00.6.analog-stereo";
+      device-description = "Ryzen HD Audio Controller Analog Stereo";
+      device-profile = "Speakers";
+      preset-name = "lappy_mctopface";
+    };
 
   services.easyeffects = {
     enable = true;
-    preset = "lappy_mctopface";
+    extraPresets.flat.output = {
+      blocklist = [ ];
+      plugins_order = [ ];
+    };
+    settings.Window = {
+      outputAutoloadingUsesFallback = true;
+      outputAutoloadingFallbackPreset = "flat";
+    };
   };
 
   programs.niri.settings.binds =
