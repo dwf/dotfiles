@@ -1,6 +1,7 @@
 # Closed-lid docking relies on logind seeing an external display, but the
 # monitor can drop its hotplug signal in standby. Once the monitors are
-# powered off (by swayidle, or by the lock binding in ../niri/binds.nix),
+# powered off (by swayidle in ./default.nix, or by the lock binding in
+# ../niri/binds.nix),
 # logind's periodic lid recheck then finds no external display and suspends.
 #
 # Whenever the monitors are about to be powered off, block logind's lid
@@ -61,12 +62,8 @@ in
     };
   };
 
+  # The power-off commands start this unit themselves (./default.nix).
   services.swayidle.timeouts = [
-    # One second ahead of power-off-monitors at 180 s (./default.nix).
-    {
-      timeout = 179;
-      command = "${systemd}/systemctl --user start ${unit}";
-    }
     # Fires only to arm `resume`: stop on the first activity after a short
     # idle spell, which covers both the idle path and the lock binding.
     {

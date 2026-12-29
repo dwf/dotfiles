@@ -8,7 +8,15 @@ let
   # swayidle runs its commands with a PATH holding only bash (see the
   # home-manager swayidle module), so every command needs an absolute path.
   niri = lib.getExe config.programs.niri.package;
-  lockCmd = "${pkgs.procps}/bin/pidof swaylock || ${lib.getExe pkgs.swaylock} -f -n -c 000000";
+  pidof = "${pkgs.procps}/bin/pidof";
+  lockCmd = "${pidof} swaylock || ${lib.getExe pkgs.swaylock} -f -n -c 000000";
+  # Block lid suspend first if docked (see ./docked-idle.nix); the start
+  # returns once the block is held.
+  powerOffMonitors = lib.concatStringsSep "; " [
+    "${pkgs.systemd}/bin/systemctl --user start lid-inhibit-docked-idle.service"
+    "${niri} msg action power-off-monitors"
+  ];
+  powerOnMonitors = "${niri} msg action power-on-monitors";
 in
 {
   imports = [
@@ -51,8 +59,15 @@ in
         }
         {
           timeout = 180;
-          command = "${niri} msg action power-off-monitors";
-          resumeCommand = "${niri} msg action power-on-monitors";
+          command = powerOffMonitors;
+          resumeCommand = powerOnMonitors;
+        }
+        # While locked, power the monitors back off soon after they were woken
+        # and left at the lock screen.
+        {
+          timeout = 15;
+          command = "${pidof} swaylock >/dev/null && { ${powerOffMonitors}; }";
+          resumeCommand = powerOnMonitors;
         }
         # {
         #   timeout = 60;
