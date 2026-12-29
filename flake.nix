@@ -57,7 +57,6 @@
       self,
       flake-utils,
       nixpkgs,
-      nixos-hardware,
       home-manager,
       ...
     }:
@@ -101,7 +100,9 @@
               # directory, neovim, ...); flake inputs arrive as the `inputs`
               # extra special arg.
               mkHome =
-                { hostname ? null }:
+                {
+                  hostname ? null,
+                }:
                 home-manager.lib.homeManagerConfiguration {
                   inherit pkgs;
                   modules = [
