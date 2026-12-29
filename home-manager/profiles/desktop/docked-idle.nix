@@ -30,6 +30,18 @@ let
     }
     while on_mains; do ${pkgs.coreutils}/bin/sleep 5; done
   '';
+
+  # ExecStartPost: wait (up to 2 s) until logind lists the block taken by
+  # systemd-inhibit (PID $1), so `systemctl start` only returns once it's
+  # in effect. Monitors can drop off within milliseconds of powering off.
+  waitUntilHeld = pkgs.writeShellScript "wait-until-lid-inhibit-held" ''
+    for ((i = 0; i < 40; i++)); do
+      ${systemd}/systemd-inhibit --list --no-legend \
+        | ${lib.getExe pkgs.gnugrep} -Eq "[[:space:]]$1[[:space:]].*handle-lid-switch" && exit 0
+      ${pkgs.coreutils}/bin/sleep 0.05
+    done
+    echo "lid inhibitor (PID $1) still not listed after 2 s" >&2
+  '';
 in
 {
   systemd.user.services.lid-inhibit-docked-idle = {
@@ -37,6 +49,7 @@ in
     Service = {
       Type = "simple";
       ExecCondition = isDocked;
+      ExecStartPost = "${waitUntilHeld} \$MAINPID";
       ExecStart = lib.escapeShellArgs [
         "${systemd}/systemd-inhibit"
         "--what=handle-lid-switch"
