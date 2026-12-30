@@ -79,6 +79,13 @@ in
           matches = [ { app-id = "^steam_app_"; } ];
           variable-refresh-rate = true;
         }
+        {
+          # Games whose "fullscreen windowed" mode opens a screen-sized
+          # window without requesting fullscreen (their exclusive mode
+          # renders blurry). The Last Transmission.
+          matches = [ { app-id = "^steam_app_3684440$"; } ];
+          open-fullscreen = true;
+        }
       ];
     };
 
