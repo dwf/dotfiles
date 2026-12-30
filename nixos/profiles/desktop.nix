@@ -81,6 +81,9 @@
     enable = true;
     package = pkgs.niri-unstable;
   };
+  # The flake's cachix builds niri against its own nixpkgs, not ours, so
+  # it would rarely hit; don't trust a third-party substituter for that.
+  niri-flake.cache.enable = false;
 
   services.xserver.enable = false;
 
