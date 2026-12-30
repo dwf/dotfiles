@@ -9,7 +9,9 @@ let
   hosts = import ../../metadata/hosts.nix;
 in
 {
-  system.configurationRevision = lib.mkIf (inputs.self ? rev) inputs.self.rev;
+  # Flakes building these machines from nixosModules.machines may pass this
+  # flake's `inputs`, which lack `self`.
+  system.configurationRevision = lib.mkIf ((inputs.self or { }) ? rev) inputs.self.rev;
 
   nixpkgs.config.allowUnfree = true;
 
