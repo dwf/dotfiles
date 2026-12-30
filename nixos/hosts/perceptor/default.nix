@@ -9,6 +9,7 @@
     ../../profiles/zsh.nix
     ./home-assistant.nix
     ./jellyfin.nix
+    ./rss.nix
     ./unifi-os-vm.nix
     inputs.agentspace.nixosModules.hostVirtiofsdNixStore
   ];
