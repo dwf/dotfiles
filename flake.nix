@@ -255,7 +255,11 @@
           mkConfiguration =
             _name: modules:
             nixpkgs.lib.nixosSystem {
-              inherit modules;
+              # Set here rather than in a shared module: a flake building
+              # nixosModules.machines itself should record its own revision.
+              modules = modules ++ [
+                { system.configurationRevision = self.rev or self.dirtyRev or null; }
+              ];
               specialArgs = { inherit inputs; };
             };
         in

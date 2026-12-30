@@ -1,6 +1,5 @@
 # Config inherited by every single machine I manage with this repository.
 {
-  inputs,
   lib,
   pkgs,
   ...
@@ -9,10 +8,6 @@ let
   hosts = import ../../metadata/hosts.nix;
 in
 {
-  # Flakes building these machines from nixosModules.machines may pass this
-  # flake's `inputs`, which lack `self`.
-  system.configurationRevision = lib.mkIf ((inputs.self or { }) ? rev) inputs.self.rev;
-
   nixpkgs.config.allowUnfree = true;
 
   # Enable flakes.
