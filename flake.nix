@@ -27,10 +27,10 @@
     # We use niri-unstable but pin the nixpkgs input it uses to
     # our stable input, which generally works fine. Also pin niri-stable
     # input nixpkgs-stable to our input too to have one less useless
-    # thing in the lockfile. As of 2026/07 niri-stable target is a year
-    # old despite stable releases since; don't use it.
+    # thing in the lockfile. epireyn's fork is the maintained one;
+    # sodiboo/niri-flake hasn't been updated since 2026-08.
     niri-flake = {
-      url = "github:bugeats/niri-flake"; # Upstream sodiboo/niri-flake incomaptible with 26.11
+      url = "github:epireyn/niri-flake";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         nixpkgs-stable.follows = "nixpkgs";

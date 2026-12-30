@@ -36,7 +36,8 @@ let
   addOutputLayout =
     node:
     let
-      name = lib.head node.arguments;
+      # Arguments are typed values: { type, value }.
+      name = (lib.head node.arguments).value;
     in
     if node.name == "output" && outputLayouts ? ${name} then
       node // { children = node.children ++ [ (kdl.plain "layout" outputLayouts.${name}) ]; }
