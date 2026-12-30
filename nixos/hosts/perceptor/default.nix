@@ -8,6 +8,7 @@
     ../../profiles/btrfs.nix
     ../../profiles/zsh.nix
     ./home-assistant.nix
+    ./git.nix
     ./jellyfin.nix
     ./rss.nix
     ./unifi-os-vm.nix
