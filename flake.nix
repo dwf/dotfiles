@@ -220,6 +220,9 @@
           container = ./nixos/modules/home-assistant/container.nix;
         };
 
+        # Declarative NixOS containers attached directly to a VLAN via macvlan.
+        vlan-container = ./nixos/modules/vlan-container.nix;
+
         # Caddy reverse proxy for a Samsung Smart TV's local control APIs.
         samsung-tv-reverse-proxy = ./nixos/modules/samsung-tv-reverse-proxy.nix;
 
