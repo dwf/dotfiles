@@ -40,10 +40,14 @@ in
       ];
       modules-center = [ "clock" ];
       modules-right = [
+        # Hidden unless something is in use or has failed.
+        "privacy"
+        "systemd-failed-units"
+        "idle_inhibitor"
+        "power-profiles-daemon"
         "network"
+        "bluetooth"
         "pulseaudio"
-        "cpu"
-        "memory"
         "battery"
         "tray"
       ];
@@ -88,14 +92,49 @@ in
         on-click = "pavucontrol"; # or wpctl / your mixer of choice
       };
 
-      cpu = {
-        format = "󰻟  {usage}%";
-        interval = 5;
+      # Microphone, camera and screen sharing in use.
+      privacy = {
+        icon-size = 14;
       };
 
-      memory = {
-        format = "󰍛  {percentage}%";
-        interval = 5;
+      systemd-failed-units = {
+        format = "󰀦  {nr_failed}";
+      };
+
+      # Click to keep swayidle (./default.nix) from blanking and locking. niri
+      # honours it while the bar is on screen, i.e. not under a fullscreen
+      # window.
+      idle_inhibitor = {
+        format = "{icon}";
+        format-icons = {
+          activated = "󰅶";
+          deactivated = "󰛊";
+        };
+        tooltip-format-activated = "Staying awake";
+        tooltip-format-deactivated = "Idling as usual";
+      };
+
+      # Click to cycle profiles.
+      power-profiles-daemon = {
+        format = "{icon}";
+        format-icons = {
+          power-saver = "󰌪";
+          balanced = "󰗑";
+          performance = "󰉁";
+          default = "󰗑";
+        };
+      };
+
+      bluetooth = {
+        # Hidden while off or absent; just the icon until something connects.
+        format = "󰂯";
+        format-off = "";
+        format-disabled = "";
+        format-no-controller = "";
+        format-connected = "󰂱  {device_alias}";
+        format-connected-battery = "󰂱  {device_alias} {device_battery_percentage}%";
+        tooltip-format-connected = "{device_enumerate}";
+        tooltip-format-enumerate-connected = "{device_alias}";
       };
 
       # Remove this whole block on a desktop with no battery.
@@ -178,8 +217,17 @@ in
         #clock      { color: @magenta; padding: 0 9px; }
         #network    { color: @green;   padding: 0 8px; }
         #pulseaudio { color: @yellow;  padding: 0 8px; }
-        #cpu        { color: @cyan;    padding: 0 8px; }
-        #memory     { color: @magenta; padding: 0 8px; }
+        #privacy    { padding: 0 8px; }
+        #privacy-item { color: @red; }
+        #systemd-failed-units { color: @red; padding: 0 8px; }
+        #idle_inhibitor { color: @comment; padding: 0 8px; }
+        #idle_inhibitor.activated { color: @yellow; }
+        /* Its icons differ in width (performance's is half the others'),
+           which would shift everything to its left; fit the widest. */
+        #power-profiles-daemon { color: @fg_dark; padding: 0 8px; min-width: 1em; }
+        #power-profiles-daemon.power-saver { color: @green; }
+        #power-profiles-daemon.performance { color: @orange; }
+        #bluetooth  { color: @blue;    padding: 0 8px; }
         #battery    { color: @green;   padding: 0 8px; }
         #battery.warning  { color: @orange; }
         #battery.critical { color: @red; }
