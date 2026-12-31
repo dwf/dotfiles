@@ -36,13 +36,12 @@ in
     swaylock
   ];
 
-  # A variety of environment variables that make apps behave.
+  # A variety of environment variables that make apps behave. niri sets
+  # XDG_CURRENT_DESKTOP itself, which picks its portals (nixos/profiles/desktop.nix).
   home.sessionVariables = {
     GDK_BACKEND = "wayland";
     XDG_SESSION_TYPE = "wayland";
     QT_QPA_PLATFORM = "wayland";
-    XDG_SESSION_DESKTOP = "sway";
-    XDG_CURRENT_DESKTOP = "sway";
     NIXOS_OZONE_WL = "1";
   };
 
