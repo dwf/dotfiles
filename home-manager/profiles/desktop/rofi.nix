@@ -1,8 +1,50 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  palette = import ./palette.nix;
+  inherit (config.lib.formats.rasi) mkLiteral;
+in
 {
   programs.rofi = {
     enable = true;
-    theme = "Arc-Dark";
+    # Arc-Dark's layout, recoloured with tokyonight-moon; selection matches
+    # niri's focused border (../niri/default.nix).
+    theme = {
+      "@import" = "Arc-Dark";
+      "*" = lib.mapAttrs (_: mkLiteral) {
+        background = palette.bg_dark;
+        foreground = palette.fg;
+        normal-background = "@background";
+        normal-foreground = "@foreground";
+        alternate-normal-background = palette.bg;
+        alternate-normal-foreground = "@foreground";
+        selected-normal-background = palette.blue7;
+        selected-normal-foreground = palette.fg;
+        active-background = "@background";
+        active-foreground = palette.blue;
+        alternate-active-background = palette.bg;
+        alternate-active-foreground = "@active-foreground";
+        selected-active-background = palette.blue7;
+        selected-active-foreground = palette.blue;
+        urgent-background = "@background";
+        urgent-foreground = palette.red;
+        alternate-urgent-background = palette.bg;
+        alternate-urgent-foreground = "@urgent-foreground";
+        selected-urgent-background = palette.red;
+        selected-urgent-foreground = palette.bg_dark;
+        border-color = palette.blue7;
+        separatorcolor = palette.bg_highlight;
+        lightbg = palette.bg_highlight;
+        lightfg = palette.comment;
+        red = palette.red;
+        blue = palette.blue;
+      };
+      window.border-radius = mkLiteral "8px";
+    };
     plugins = lib.mkDefault (
       with pkgs;
       [
@@ -11,7 +53,7 @@
       ]
     );
     settings = {
-      font = lib.mkDefault "DejaVu Sans Mono 8";
+      font = lib.mkDefault "DejaVuSansM Nerd Font 9";
       terminal = "alacritty";
       modi = lib.concatStringsSep "," [
         "calc"
