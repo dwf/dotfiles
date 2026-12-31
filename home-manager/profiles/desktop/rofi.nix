@@ -6,6 +6,7 @@
 }:
 let
   palette = import ./palette.nix;
+  fonts = import ./fonts.nix;
   inherit (config.lib.formats.rasi) mkLiteral;
 in
 {
@@ -53,7 +54,7 @@ in
       ]
     );
     settings = {
-      font = lib.mkDefault "DejaVuSansM Nerd Font 9";
+      font = lib.mkDefault "${fonts.sans} ${toString fonts.size}";
       terminal = "alacritty";
       modi = lib.concatStringsSep "," [
         "calc"

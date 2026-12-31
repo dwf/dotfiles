@@ -1,13 +1,14 @@
 { ... }:
 let
   palette = import ./palette.nix;
+  fonts = import ./fonts.nix;
 in
 {
   services.mako = {
     enable = true;
     # Styled like niri's windows (../niri/default.nix).
     settings = {
-      font = "DejaVuSansM Nerd Font 9";
+      font = "${fonts.sans} ${toString fonts.size}";
       background-color = palette.bg_dark;
       text-color = palette.fg;
       border-color = palette.blue7;

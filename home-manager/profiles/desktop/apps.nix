@@ -1,10 +1,14 @@
 { pkgs, lib, ... }:
+let
+  fonts = import ./fonts.nix;
+in
 {
   home.packages = with pkgs; [
     # joypixels
     libnotify
     # N.B. nix-community/home-manager#6160
     noto-fonts
+    inter
     nerd-fonts.dejavu-sans-mono
     nerd-fonts.symbols-only
     nerd-fonts.fantasque-sans-mono
@@ -18,10 +22,10 @@
         "${pkgs.vimPlugins.tokyonight-nvim}/extras/alacritty/tokyonight_moon.toml"
       ];
       font.normal = {
-        family = "DejaVuSansM Nerd Font";
+        family = fonts.mono;
         style = "Regular";
       };
-      font.size = 9;
+      font.size = fonts.size;
       window = {
         opacity = 0.675;
         # Scaled by the output scale, so logical pixels.

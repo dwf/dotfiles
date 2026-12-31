@@ -1,14 +1,10 @@
-{ lib, pkgs, ... }:
+{ lib, ... }:
 let
   palette = import ./palette.nix;
+  fonts = import ./fonts.nix;
 in
 {
-  fonts.fontconfig.enable = true;
-
-  home.packages = with pkgs; [
-    nerd-fonts.dejavu-sans-mono
-    nerd-fonts.symbols-only
-  ];
+  # Its fonts are installed in ./apps.nix.
 
   # xdg.configFile."fontconfig/conf.d/10-nerd-font-symbols.conf".text = ''
   #   <?xml version="1.0"?>
@@ -131,9 +127,11 @@ in
       lib.concatStrings (lib.mapAttrsToList (name: hex: "@define-color ${name} ${hex};\n") palette)
       + ''
         * {
-          font-family: "DejaVuSansM Nerd Font", "Symbols Nerd Font", "Symbols Nerd Font Mono", monospace;
-          font-size: 9pt;
+          font-family: "${fonts.sans}", "Symbols Nerd Font", sans-serif;
+          font-size: ${toString fonts.size}pt;
           font-weight: normal;
+          /* Fixed-width digits, so the clock and percentages don't shift. */
+          font-feature-settings: "tnum";
           min-height: 0;
         }
 

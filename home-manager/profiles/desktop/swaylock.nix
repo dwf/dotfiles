@@ -10,6 +10,7 @@
 }:
 let
   palette = import ./palette.nix;
+  fonts = import ./fonts.nix;
   # swaylock takes rrggbb[aa] colours.
   c = name: lib.removePrefix "#" palette.${name};
   transparent = "00000000";
@@ -40,7 +41,7 @@ in
       timestr = "%R";
       datestr = "%a %d/%m";
 
-      font = "DejaVuSansM Nerd Font";
+      font = fonts.sans;
       indicator-radius = 100;
       indicator-thickness = 6;
       show-failed-attempts = true;
