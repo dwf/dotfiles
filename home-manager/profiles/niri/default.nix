@@ -26,24 +26,35 @@ in
     enable = true;
     package = pkgs.niri-unstable;
     settings = {
-      layout = {
-        # Matches the margin around waybar's pills (../desktop/waybar.nix).
-        gaps = 6;
-        focus-ring.enable = false;
-        # Drawn inside the window, so unlike the focus ring it never
-        # overlaps neighbours at small gaps.
-        border = {
-          enable = true;
-          width = 2;
-          active.color = palette.blue;
-          inactive.color = palette.bg_highlight;
-          urgent.color = palette.red;
+      layout =
+        let
+          gaps = 3;
+        in
+        {
+          inherit gaps;
+          # Gaps only between windows and below waybar (which keeps the same
+          # margin, ../desktop/waybar.nix): negative struts cancel the outer
+          # gaps at the other screen edges.
+          struts = {
+            left = -gaps;
+            right = -gaps;
+            bottom = -gaps;
+          };
+          focus-ring.enable = false;
+          # Drawn inside the window, so unlike the focus ring it never
+          # overlaps neighbours at small gaps.
+          border = {
+            enable = true;
+            width = 1;
+            active.color = palette.blue7;
+            inactive.color = palette.bg;
+            urgent.color = palette.red;
+          };
+          shadow.enable = true;
+          # Workspaces are drawn opaque over the backdrop by default, which
+          # would hide the wallpaper once it's placed there (below).
+          background-color = "transparent";
         };
-        shadow.enable = true;
-        # Workspaces are drawn opaque over the backdrop by default, which
-        # would hide the wallpaper once it's placed there (below).
-        background-color = "transparent";
-      };
       # Show the wallpaper behind the overview and between workspaces,
       # instead of a flat backdrop colour. It stays put rather than moving
       # with workspaces.

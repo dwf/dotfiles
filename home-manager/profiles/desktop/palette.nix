@@ -11,6 +11,7 @@
   comment = "#636da6";
 
   blue = "#82aaff";
+  blue7 = "#394b70";
   cyan = "#86e1fc";
   green = "#c3e88d";
   magenta = "#c099ff";

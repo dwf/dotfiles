@@ -148,7 +148,9 @@ in
         .modules-right {
           background-color: alpha(@bg_dark, 0.92);
           border-radius: 10px;
-          margin: 4px 6px 0 6px;
+          /* Like windows under niri (../niri/default.nix): flush with the
+             screen's sides, with its gap between the bar and windows. */
+          margin: 3px 0 0 0;
           padding: 0 4px;
         }
 
