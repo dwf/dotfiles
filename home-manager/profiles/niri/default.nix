@@ -4,6 +4,9 @@
   pkgs,
   ...
 }:
+let
+  palette = import ../desktop/palette.nix;
+in
 {
   imports = [
     inputs.niri-flake.homeModules.niri
@@ -23,7 +26,6 @@
     enable = true;
     package = pkgs.niri-unstable;
     settings = {
-      # Colours from tokyonight-moon, the palette used by the terminal side.
       layout = {
         # Matches the margin around waybar's pills (../desktop/waybar.nix).
         gaps = 6;
@@ -33,9 +35,9 @@
         border = {
           enable = true;
           width = 2;
-          active.color = "#82aaff"; # blue
-          inactive.color = "#2f334d"; # bg_highlight
-          urgent.color = "#ff757f"; # red
+          active.color = palette.blue;
+          inactive.color = palette.bg_highlight;
+          urgent.color = palette.red;
         };
         shadow.enable = true;
         # Workspaces are drawn opaque over the backdrop by default, which

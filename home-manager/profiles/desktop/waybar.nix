@@ -1,4 +1,7 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
+let
+  palette = import ./palette.nix;
+in
 {
   fonts.fontconfig.enable = true;
 
@@ -122,72 +125,75 @@
       };
     };
 
-    # tokyonight (night)
-    style = ''
-      * {
-        font-family: "DejaVuSansM Nerd Font", "Symbols Nerd Font", "Symbols Nerd Font Mono", monospace;
-        font-size: 9pt;
-        font-weight: normal;
-        min-height: 0;
-      }
+    # tokyonight-moon (./palette.nix), exposed to the stylesheet as GTK
+    # named colours (@blue etc.).
+    style =
+      lib.concatStrings (lib.mapAttrsToList (name: hex: "@define-color ${name} ${hex};\n") palette)
+      + ''
+        * {
+          font-family: "DejaVuSansM Nerd Font", "Symbols Nerd Font", "Symbols Nerd Font Mono", monospace;
+          font-size: 9pt;
+          font-weight: normal;
+          min-height: 0;
+        }
 
-      window#waybar {
-        background: transparent;
-        color: #c0caf5;
-      }
+        window#waybar {
+          background: transparent;
+          color: @fg;
+        }
 
-      /* Each cluster of modules floats as its own rounded pill. */
-      .modules-left,
-      .modules-center,
-      .modules-right {
-        background-color: rgba(26, 27, 38, 0.92); /* #1a1b26 */
-        border-radius: 10px;
-        margin: 4px 6px 0 6px;
-        padding: 0 4px;
-      }
+        /* Each cluster of modules floats as its own rounded pill. */
+        .modules-left,
+        .modules-center,
+        .modules-right {
+          background-color: alpha(@bg_dark, 0.92);
+          border-radius: 10px;
+          margin: 4px 6px 0 6px;
+          padding: 0 4px;
+        }
 
-      #workspaces button {
-        padding: 0 7px;
-        margin: 3px 2px;
-        color: #565f89;              /* muted / comment */
-        background: transparent;
-        border-radius: 8px;
-        transition: all 0.2s ease;
-      }
-      #workspaces button:hover {
-        color: #c0caf5;
-        background-color: #292e42;
-      }
-      #workspaces button.active,
-      #workspaces button.focused {
-        color: #1a1b26;
-        background-color: #7aa2f7;   /* blue */
-      }
-      #workspaces button.urgent {
-        color: #1a1b26;
-        background-color: #f7768e;   /* red */
-      }
+        #workspaces button {
+          padding: 0 7px;
+          margin: 3px 2px;
+          color: @comment;
+          background: transparent;
+          border-radius: 8px;
+          transition: all 0.2s ease;
+        }
+        #workspaces button:hover {
+          color: @fg;
+          background-color: @bg_highlight;
+        }
+        #workspaces button.active,
+        #workspaces button.focused {
+          color: @bg_dark;
+          background-color: @blue;
+        }
+        #workspaces button.urgent {
+          color: @bg_dark;
+          background-color: @red;
+        }
 
-      #window   { color: #7dcfff; padding: 0 8px; }  /* cyan */
-      #clock    { color: #bb9af7; padding: 0 9px; }  /* purple */
-      #network  { color: #9ece6a; padding: 0 8px; }  /* green */
-      #pulseaudio { color: #e0af68; padding: 0 8px; } /* yellow */
-      #cpu      { color: #7dcfff; padding: 0 8px; }
-      #memory   { color: #bb9af7; padding: 0 8px; }
-      #battery  { color: #9ece6a; padding: 0 8px; }
-      #battery.warning  { color: #ff9e64; }           /* orange */
-      #battery.critical { color: #f7768e; }           /* red */
-      #tray     { padding: 0 8px; }
+        #window     { color: @cyan;    padding: 0 8px; }
+        #clock      { color: @magenta; padding: 0 9px; }
+        #network    { color: @green;   padding: 0 8px; }
+        #pulseaudio { color: @yellow;  padding: 0 8px; }
+        #cpu        { color: @cyan;    padding: 0 8px; }
+        #memory     { color: @magenta; padding: 0 8px; }
+        #battery    { color: @green;   padding: 0 8px; }
+        #battery.warning  { color: @orange; }
+        #battery.critical { color: @red; }
+        #tray       { padding: 0 8px; }
 
-      /* Collapse the window title pill when nothing is focused. */
-      window#waybar.empty #window { background: transparent; padding: 0; }
+        /* Collapse the window title pill when nothing is focused. */
+        window#waybar.empty #window { background: transparent; padding: 0; }
 
-      tooltip {
-        background-color: #1a1b26;
-        border: 1px solid #7aa2f7;
-        border-radius: 8px;
-      }
-      tooltip label { color: #c0caf5; }
-    '';
+        tooltip {
+          background-color: @bg_dark;
+          border: 1px solid @blue;
+          border-radius: 8px;
+        }
+        tooltip label { color: @fg; }
+      '';
   };
 }

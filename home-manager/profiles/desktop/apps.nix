@@ -14,12 +14,25 @@
   programs.alacritty = {
     enable = true;
     settings = {
+      general.import = [
+        "${pkgs.vimPlugins.tokyonight-nvim}/extras/alacritty/tokyonight_moon.toml"
+      ];
       font.normal = {
         family = "DejaVuSansM Nerd Font";
         style = "Regular";
       };
       font.size = 9;
-      window.opacity = 0.5;
+      window = {
+        opacity = 0.675;
+        # Scaled by the output scale, so logical pixels.
+        padding = {
+          x = 6;
+          y = 6;
+        };
+        # Spread leftover space (less than a cell) evenly around the grid,
+        # rather than all at the right and bottom edges.
+        dynamic_padding = true;
+      };
       env.TERM = "xterm-256color";
     };
   };
