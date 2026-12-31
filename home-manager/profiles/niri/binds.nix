@@ -32,7 +32,7 @@
         action.spawn = [
           "sh"
           "-c"
-          "{ pidof swaylock || swaylock -f -n -c 000000; } && { ${powerOffMonitors}; }"
+          "{ pidof swaylock || swaylock -f; } && { ${powerOffMonitors}; }"
         ];
       };
       "Mod+Shift+P" = {
