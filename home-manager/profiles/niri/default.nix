@@ -23,10 +23,34 @@
     enable = true;
     package = pkgs.niri-unstable;
     settings = {
+      # Colours from tokyonight-moon, the palette used by the terminal side.
       layout = {
-        gaps = 0;
+        # Matches the margin around waybar's pills (../desktop/waybar.nix).
+        gaps = 6;
         focus-ring.enable = false;
+        # Drawn inside the window, so unlike the focus ring it never
+        # overlaps neighbours at small gaps.
+        border = {
+          enable = true;
+          width = 2;
+          active.color = "#82aaff"; # blue
+          inactive.color = "#2f334d"; # bg_highlight
+          urgent.color = "#ff757f"; # red
+        };
+        shadow.enable = true;
+        # Workspaces are drawn opaque over the backdrop by default, which
+        # would hide the wallpaper once it's placed there (below).
+        background-color = "transparent";
       };
+      # Show the wallpaper behind the overview and between workspaces,
+      # instead of a flat backdrop colour. It stays put rather than moving
+      # with workspaces.
+      layer-rules = [
+        {
+          matches = [ { layer = "background"; } ];
+          place-within-backdrop = true;
+        }
+      ];
       outputs."eDP-1".scale = 2.0;
       prefer-no-csd = true;
       input = {

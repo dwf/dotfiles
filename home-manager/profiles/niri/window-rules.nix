@@ -3,6 +3,14 @@
     {
       matches = [ ]; # Empty matches = all windows
       draw-border-with-background = false;
+      geometry-corner-radius = 8.0;
+      clip-to-geometry = true;
+    }
+    {
+      # Alacritty is semi-transparent (../desktop/apps.nix); blur what shows
+      # through so text stays readable.
+      matches = [ { app-id = "^Alacritty$"; } ];
+      background-effect.blur = true;
     }
     {
       matches = [
