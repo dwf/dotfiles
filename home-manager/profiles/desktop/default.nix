@@ -25,6 +25,7 @@ in
     ./cursors.nix
     ./docked-idle.nix
     ./keychain.nix
+    ./mako.nix
     ./rofi.nix
     ./theme.nix
     ./waybar.nix
@@ -46,7 +47,6 @@ in
   };
 
   services = {
-    mako.enable = true;
     swayidle = {
       enable = true;
       events = {
