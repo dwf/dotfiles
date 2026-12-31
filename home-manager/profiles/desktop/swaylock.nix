@@ -1,7 +1,13 @@
-# Lock screen: the wallpaper, with an unlock indicator in the tokyonight-moon
-# palette. Read by every `swaylock` invocation (./default.nix,
-# ../niri/binds.nix) from ~/.config/swaylock/config.
-{ config, lib, ... }:
+# Lock screen (swaylock-effects): a blurred screenshot, with a clock and
+# unlock indicator in the tokyonight-moon palette. Read by every `swaylock`
+# invocation (./default.nix, ../niri/binds.nix) from
+# ~/.config/swaylock/config.
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   palette = import ./palette.nix;
   # swaylock takes rrggbb[aa] colours.
@@ -11,15 +17,31 @@ in
 {
   programs.swaylock = {
     enable = true;
+    package = pkgs.swaylock-effects;
     settings = {
-      # A missing or unreadable image only logs an error; swaylock still
-      # locks, over the colour below.
+      # Each output's screenshot (via niri's wlr-screencopy) takes precedence
+      # over the wallpaper, which is the fallback if capture fails. A
+      # missing or unreadable image only logs an error; swaylock still locks,
+      # over the colour below.
+      screenshots = true;
       image = config.services.wpaperd.settings.any.path;
       scaling = "fill";
       color = c "bg_dark";
+      # A box blur (radius x passes; the radius is also multiplied by the
+      # output scale) whose cost grows with passes but not radius, and which
+      # runs before the lock screen shows: widen the radius rather than add
+      # passes. 3 passes already approximate a Gaussian.
+      effect-blur = "25x3";
+      effect-vignette = "0.5:0.5";
+
+      # Always shown, with the time and date like waybar's clock.
+      indicator = true;
+      clock = true;
+      timestr = "%R";
+      datestr = "%a %d/%m";
 
       font = "DejaVuSansM Nerd Font";
-      indicator-radius = 80;
+      indicator-radius = 100;
       indicator-thickness = 6;
       show-failed-attempts = true;
       line-uses-inside = true;

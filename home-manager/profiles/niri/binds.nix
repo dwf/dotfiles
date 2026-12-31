@@ -8,7 +8,6 @@
   # Configured elsewhere but just in case.
   home.packages = with pkgs; [
     alacritty
-    swaylock
     swayosd
   ];
 

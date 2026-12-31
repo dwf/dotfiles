@@ -9,7 +9,7 @@ let
   # home-manager swayidle module), so every command needs an absolute path.
   niri = lib.getExe config.programs.niri.package;
   pidof = "${pkgs.procps}/bin/pidof";
-  lockCmd = "${pidof} swaylock || ${lib.getExe pkgs.swaylock} -f"; # styled in ./swaylock.nix
+  lockCmd = "${pidof} swaylock || ${lib.getExe' config.programs.swaylock.package "swaylock"} -f"; # ./swaylock.nix
   # Block lid suspend first if docked (see ./docked-idle.nix); the start
   # returns once the block is held.
   powerOffMonitors = lib.concatStringsSep "; " [
@@ -35,7 +35,6 @@ in
 
   home.packages = with pkgs; [
     wl-clipboard
-    swaylock
   ];
 
   # A variety of environment variables that make apps behave. niri sets
