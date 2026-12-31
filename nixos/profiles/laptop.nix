@@ -8,6 +8,16 @@
   time.timeZone = null;
   services.automatic-timezoned.enable = true;
 
+  # geoclue disables its GeoIP fallback when [ip] has no method, which the
+  # NixOS-generated geoclue.conf omits; without it, no known Wi-Fi networks
+  # means no location and the timezone never updates.
+  # TODO: Remove once https://github.com/NixOS/nixpkgs/pull/602405 lands.
+  environment.etc."geoclue/conf.d/90-ip.conf".text = ''
+    [ip]
+    enable=true
+    method=ichnaea
+  '';
+
   networking = {
     # Do not also set an interface's useDHCP = true unless you want them to get
     # into a fight.
