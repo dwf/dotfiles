@@ -26,6 +26,7 @@ in
     ./docked-idle.nix
     ./keychain.nix
     ./rofi.nix
+    ./theme.nix
     ./waybar.nix
     ../niri
   ];
