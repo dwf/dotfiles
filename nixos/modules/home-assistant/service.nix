@@ -125,6 +125,45 @@ let
     // lib.optionalAttrs (cfg.dashboards != { }) {
       lovelace.dashboards = lib.mapAttrs mkDashboardConfig cfg.dashboards;
     };
+
+  # Since 2026.11 HA keeps its HTTP server settings in `.storage/http`, editable
+  # only from the UI, and ignores YAML. Set the reverse-proxy settings there
+  # before HA starts. Only store format version 3 is understood; anything else
+  # fails the start rather than risk writing a format HA no longer expects.
+  httpStorePatch = pkgs.writeShellScript "hass-http-trusted-proxies" ''
+    set -euo pipefail
+    store=${lib.escapeShellArg config.services.home-assistant.configDir}/.storage/http
+    proxies=${lib.escapeShellArg (builtins.toJSON cfg.trustedProxies)}
+    jq=${lib.getExe pkgs.jq}
+
+    if [ ! -e "$store" ]; then
+      echo "$store does not exist yet (first start); trusted proxies apply from the next start" >&2
+      exit 0
+    fi
+
+    version=$("$jq" -r .version "$store")
+    if [ "$version" != 3 ]; then
+      echo "$store has storage version $version; only version 3 is supported, update services.hass.trustedProxies handling" >&2
+      exit 1
+    fi
+
+    # Patch the confirmed config and any pending (unconfirmed) one.
+    filter='
+      def patch: if . == null then null
+        else .use_x_forwarded_for = true | .trusted_proxies = $proxies end;
+      .data.stable |= patch | .data.pending |= patch'
+
+    if "$jq" -e --argjson proxies "$proxies" "(. | $filter) == ." "$store" >/dev/null; then
+      exit 0
+    fi
+
+    tmp=$(mktemp "$store.XXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+    "$jq" --argjson proxies "$proxies" "$filter" "$store" > "$tmp"
+    chmod 600 "$tmp"
+    mv "$tmp" "$store"
+    echo "Set trusted proxies in $store: $proxies"
+  '';
 in
 {
   options.services.hass = {
@@ -160,6 +199,21 @@ in
       type = lib.types.bool;
       default = true;
       description = "Open `port` in the local firewall.";
+    };
+
+    trustedProxies = lib.mkOption {
+      type = lib.types.listOf (lib.types.strMatching "[0-9A-Fa-f.:]+/[0-9]+");
+      default = [ ];
+      example = [
+        "127.0.0.1/32"
+        "::1/128"
+      ];
+      description = ''
+        Reverse proxies whose X-Forwarded-For header Home Assistant trusts, in
+        CIDR form as HA stores them. When non-empty, X-Forwarded-For handling
+        is turned on and these are written into HA's HTTP settings storage
+        before every start. When empty, those settings are left alone.
+      '';
     };
 
     uid = lib.mkOption {
@@ -347,13 +401,18 @@ in
       config = lib.recursiveUpdate baseConfig cfg.extraConfig;
     };
 
-    # Ensure the UI automations include target exists before HA validates configuration.yaml.
-    systemd.services.home-assistant.preStart = lib.mkIf cfg.enableUiAutomations (
-      lib.mkBefore ''
-        if [ ! -e ${lib.escapeShellArg config.services.home-assistant.configDir}/automations.yaml ]; then
-          echo "[]" > ${lib.escapeShellArg config.services.home-assistant.configDir}/automations.yaml
-        fi
-      ''
-    );
+    systemd.services.home-assistant.preStart = lib.mkMerge [
+      # Ensure the UI automations include target exists before HA validates configuration.yaml.
+      (lib.mkIf cfg.enableUiAutomations (
+        lib.mkBefore ''
+          if [ ! -e ${lib.escapeShellArg config.services.home-assistant.configDir}/automations.yaml ]; then
+            echo "[]" > ${lib.escapeShellArg config.services.home-assistant.configDir}/automations.yaml
+          fi
+        ''
+      ))
+
+      # After config setup, so the patch is the last thing before HA starts.
+      (lib.mkIf (cfg.trustedProxies != [ ]) (lib.mkAfter "${httpStorePatch}"))
+    ];
   };
 }
