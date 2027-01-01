@@ -237,7 +237,6 @@
         # (global.nix, modules, nixos-hardware, ...), so this is just the host
         # directory; it stays a list so other flakes can append to it.
         machines = nixpkgs.lib.genAttrs [
-          "bumblebee"
           "cliffjumper"
           "kup"
           "perceptor"

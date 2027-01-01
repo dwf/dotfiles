@@ -3,7 +3,6 @@ let
   forwardAgentHosts =
     let
       hosts = [
-        "bumblebee"
         "cliffjumper"
         "kup"
         "perceptor"
