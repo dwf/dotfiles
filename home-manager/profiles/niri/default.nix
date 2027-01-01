@@ -66,6 +66,13 @@ in
       ];
       outputs."eDP-1".scale = 2.0;
       prefer-no-csd = true;
+      # Otherwise niri sets XCURSOR_THEME=default and XCURSOR_SIZE=24 for what it
+      # spawns, whatever home.pointerCursor says. Sizes are logical: niri scales
+      # the cursor by each output's scale.
+      cursor = {
+        theme = config.home.pointerCursor.name;
+        inherit (config.home.pointerCursor) size;
+      };
       input = {
         keyboard = {
           xkb = {
