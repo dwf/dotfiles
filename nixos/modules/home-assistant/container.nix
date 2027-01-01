@@ -84,6 +84,12 @@ let
           description = "Optional static locally-administered MAC address for the container's macvlan interface.";
         };
 
+        enableTun = lib.mkOption {
+          type = lib.types.bool;
+          default = false;
+          description = "Allow the container to create TUN devices (e.g. to run Tailscale).";
+        };
+
         stateDir = lib.mkOption {
           type = lib.types.str;
           default = "/persist/${name}";
@@ -157,6 +163,7 @@ in
         gateway
         nameservers
         macAddress
+        enableTun
         timeZone
         stateVersion
         ;
