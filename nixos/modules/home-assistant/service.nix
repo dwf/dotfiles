@@ -311,6 +311,12 @@ in
       description = "YAML dashboards declared under `lovelace.dashboards.<name>` (keys must contain a hyphen).";
     };
 
+    checkDashboardTemplates = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Fail the system build if a button-card JavaScript template (`[[[ ... ]]]`) in a dashboard given as `config` doesn't compile. Checks syntax only; templates aren't run.";
+    };
+
     extraComponents = lib.mkOption {
       type = lib.types.listOf lib.types.nonEmptyStr;
       default = [
@@ -352,6 +358,22 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    system.checks = lib.optionals cfg.checkDashboardTemplates (
+      lib.mapAttrsToList (
+        name: dash:
+        pkgs.runCommand "hass-dashboard-${name}-template-check"
+          {
+            nativeBuildInputs = [ pkgs.nodejs ];
+            dashboard = builtins.toJSON dash.config;
+            passAsFile = [ "dashboard" ];
+          }
+          ''
+            node ${./check-dashboard-templates.js} ${lib.escapeShellArg name} "$dashboardPath"
+            touch $out
+          ''
+      ) (lib.filterAttrs (_: dash: dash.config != null) cfg.dashboards)
+    );
+
     assertions =
       lib.mapAttrsToList (name: dash: {
         assertion = lib.hasInfix "-" name;
