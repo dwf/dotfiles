@@ -56,6 +56,8 @@ in
     settings = {
       font = lib.mkDefault "${fonts.sans} ${toString fonts.size}";
       terminal = "alacritty";
+      show-icons = true;
+      icon-theme = config.gtk.iconTheme.name;
       modi = lib.concatStringsSep "," [
         "calc"
         "drun"

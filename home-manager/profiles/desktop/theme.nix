@@ -24,6 +24,12 @@ in
     # Otherwise defaulted to the theme above under our stateVersion, which
     # force-loads that GTK 3 theme's CSS into GTK 4 apps.
     gtk4.theme = null;
+    # Also used by Qt (below), rofi (./rofi.nix), mako and waybar's privacy
+    # indicator, which looks up symbolic icons by name.
+    iconTheme = {
+      name = "Papirus-Dark";
+      package = pkgs.papirus-icon-theme;
+    };
     # Also used by Qt, through its GTK 3 platform theme below. A point above
     # the desktop's own UI (./fonts.nix), for app content.
     font = {
