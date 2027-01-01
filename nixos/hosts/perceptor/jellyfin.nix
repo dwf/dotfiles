@@ -22,7 +22,7 @@ in
   # XXX: If the NAS comes up *after* the container starts, the bind mount will
   # show empty until `systemctl restart container@jellyfin`.
   fileSystems.${mediaHostPath} = {
-    device = "10.0.10.10:/volume1/jellyfin";
+    device = "192.168.10.20:/volume1/jellyfin";
     fsType = "nfs";
     options = [
       "nfsvers=4.1"
