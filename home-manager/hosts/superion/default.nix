@@ -13,6 +13,7 @@
     ./llama-nes.nix
     ./niri.nix
     ./opencode.nix
+    ./power-notify.nix
     # `claude-vm`/`agy-vm` wrappers for the agentspace microVMs (the apps
     # they run live alongside in vms/agentspace/<name>/apps.nix, imported by
     # flake.nix). Their `hostName` comes in via extraSpecialArgs (see
