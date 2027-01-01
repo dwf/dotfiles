@@ -34,7 +34,8 @@
 
   xdg.portal = {
     enable = true; # xdg portal is used for tunneling permissions to flatpak
-    config.common.format = "*";
+    # For sessions without their own (DESKTOP-)portals.conf: any portal.
+    config.common.default = "*";
     config.niri = {
       default = [
         "gnome"
