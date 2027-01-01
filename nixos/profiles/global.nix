@@ -78,8 +78,15 @@ in
     );
   };
 
+  programs.ssh.extraConfig = ''
+    SendEnv COLORTERM
+  '';
+
   services = {
     sshd.enable = lib.mkDefault true;
+    # With SendEnv above: the terminal's truecolor support, for bat, vivid,
+    # tmux and the like in ssh sessions.
+    openssh.settings.AcceptEnv = [ "COLORTERM" ];
     tailscale.enable = lib.mkDefault true;
     avahi = {
       enable = lib.mkDefault true;
