@@ -46,6 +46,22 @@
   # to the logged-in seat user via uaccess.
   hardware.keyboard.zsa.enable = true;
 
+  # Boot splash: the firmware's (Framework) logo with a spinner, which also
+  # asks for the LUKS passphrases. amdgpu is already in the initrd (via
+  # nixos-hardware), so it starts at native resolution. Quiet the kernel and
+  # systemd so their messages don't cover it.
+  boot = {
+    plymouth.enable = true;
+    consoleLogLevel = 3;
+    kernelParams = [
+      "quiet"
+      "udev.log_level=3"
+      "rd.udev.log_level=3"
+      "systemd.show_status=auto"
+      "rd.systemd.show_status=auto"
+    ];
+  };
+
   # This didn't get added to hardware-configuration.nix, for some reason.
   boot.initrd.luks.devices."cryptswap".device =
     "/dev/disk/by-uuid/a550eea0-45e0-47b0-89a3-b5cf85625f62";
