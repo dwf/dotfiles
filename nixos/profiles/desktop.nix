@@ -1,6 +1,7 @@
 {
   config,
   inputs,
+  lib,
   pkgs,
   ...
 }:
@@ -87,11 +88,58 @@
 
   services.xserver.enable = false;
 
+  # The virtual consoles' 16 colours, and so tuigreet's, from tokyonight-moon's
+  # terminal colours (tokyonight.nvim's extras/alacritty/tokyonight_moon.toml,
+  # as used by alacritty): black red green yellow blue magenta cyan white,
+  # then their bright variants.
+  console.colors = [
+    "1b1d2b"
+    "ff757f"
+    "c3e88d"
+    "ffc777"
+    "82aaff"
+    "c099ff"
+    "86e1fc"
+    "828bb8"
+    "444a73"
+    "ff8d94"
+    "c7fb6d"
+    "ffd8ab"
+    "9ab8ff"
+    "caabff"
+    "b2ebff"
+    "c8d3f5"
+  ];
+
   services.greetd = {
     enable = true;
     settings = {
       default_session = {
-        command = "${pkgs.tuigreet}/bin/tuigreet --remember --remember-session";
+        # greetd runs this through sh -c. The theme takes ANSI colour names
+        # (the palette above): gray and darkgray are white and bright black,
+        # white is bright white.
+        command = lib.escapeShellArgs [
+          "${pkgs.tuigreet}/bin/tuigreet"
+          "--remember"
+          "--remember-session"
+          "--asterisks"
+          # Like waybar's clock (home-manager/profiles/desktop/waybar.nix).
+          "--time"
+          "--time-format"
+          "%a %d/%m  %R"
+          "--theme"
+          (lib.concatStringsSep ";" [
+            "text=white"
+            "time=magenta"
+            "greet=gray"
+            "border=darkgray"
+            "title=blue"
+            "prompt=blue"
+            "input=white"
+            "action=gray"
+            "button=blue"
+          ])
+        ];
         user = "greeter";
       };
     };
