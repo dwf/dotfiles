@@ -108,10 +108,6 @@ let
         time_zone = config.time.timeZone;
       };
 
-      http = {
-        server_port = cfg.port;
-      };
-
       recorder = {
         purge_keep_days = cfg.recorder.purgeKeepDays;
         commit_interval = cfg.recorder.commitInterval;
@@ -153,7 +149,11 @@ in
     port = lib.mkOption {
       type = lib.types.port;
       default = 8123;
-      description = "TCP port Home Assistant listens on.";
+      description = ''
+        TCP port Home Assistant listens on, used only to open the firewall.
+        Since 2026.11 the HTTP server is configured in the UI (Settings >
+        System > Network), not in YAML, so this must match the port set there.
+      '';
     };
 
     openFirewall = lib.mkOption {
@@ -306,7 +306,15 @@ in
       ++ lib.mapAttrsToList (name: dash: {
         assertion = (dash.file != null) != (dash.config != null);
         message = "services.hass.dashboards.${name}: specify exactly one of `file` or `config`.";
-      }) cfg.dashboards;
+      }) cfg.dashboards
+      ++ [
+        {
+          # HA imports `http:` from YAML once, then ignores it and raises a
+          # repair issue on every start.
+          assertion = !(cfg.extraConfig ? http);
+          message = "services.hass.extraConfig.http: Home Assistant ignores YAML `http:` config since 2026.11; set it in the UI under Settings > System > Network.";
+        }
+      ];
 
     users.users.hass.uid = lib.mkForce cfg.uid;
     users.groups.hass.gid = lib.mkForce cfg.gid;
