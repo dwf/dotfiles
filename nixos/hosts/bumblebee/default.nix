@@ -22,45 +22,6 @@ in
   networking = {
     hostName = "bumblebee";
     interfaces.ens3.useDHCP = true;
-
-    nat = {
-      enable = true;
-      internalInterfaces = [ "ve-+" ];
-      externalInterface = "ens3";
-    };
-  };
-
-  containers.miniflux = {
-    privateNetwork = true;
-    enableTun = true;
-    hostAddress = "10.233.50.1";
-    localAddress = "10.233.50.2";
-    config =
-      { pkgs, ... }:
-      {
-        environment.systemPackages = [ pkgs.kmod ];
-        imports = [ ../../modules/tailscale-https.nix ];
-        services = {
-          miniflux = {
-            enable = true;
-            adminCredentialsFile = "/etc/miniflux/admin-credentials";
-            config = {
-              CLEANUP_ARCHIVE_READ_DAYS = 180;
-              CLEANUP_ARCHIVE_UNREAD_DAYS = 730;
-              HTTP_CLIENT_TIMEOUT = 60;
-              POLLING_PARSE_ERROR_LIMIT = 10;
-              POLLING_FREQUENCY = 90;
-            };
-          };
-          tailscale.enable = true;
-          tailscale-https-reverse-proxy = {
-            enable = true;
-            inherit tailscaleDomain;
-            defaultRoute = "localhost:8080";
-          };
-        };
-        system.stateVersion = "24.11";
-      };
   };
 
   services = {
