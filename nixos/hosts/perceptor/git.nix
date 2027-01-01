@@ -73,7 +73,6 @@ in
               "markup.sanitizer.jupyter.img" = {
                 ALLOW_DATA_URI_IMAGES = true;
               };
-              picture.DISABLE_GRAVATAR = true;
             };
           };
 
@@ -91,13 +90,16 @@ in
           };
         };
 
-        # Pygments stylesheet for syntax-highlighted rendered markup.
+        # Pygments stylesheet for syntax-highlighted rendered markup. custom/public
+        # and custom/templates are regenerated on every boot, so only what this
+        # config generates is there; custom/conf (with Gitea's secrets) is
+        # left alone.
         system.activationScripts.gitea = lib.stringAfter [ "var" ] (
           let
             giteaCustom = config.services.gitea.customDir;
           in
           ''
-            rm -rf ${giteaCustom}/public ${giteaCustom}/templates/custom
+            rm -rf ${giteaCustom}/public ${giteaCustom}/templates
             mkdir -p ${giteaCustom}/public/assets/css
             mkdir -p ${giteaCustom}/templates/custom/
             ${pkgs.python3Packages.pygments}/bin/pygmentize -S default -f html -a .highlight > ${giteaCustom}/public/assets/css/pygments.css
