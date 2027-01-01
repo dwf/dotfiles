@@ -45,6 +45,9 @@ in
         blue = palette.blue;
       };
       window.border-radius = mkLiteral "8px";
+      # Rather than the default 50% of the output, which is far too wide on
+      # the Dell; about what that is on superion's panel (1128 logical px).
+      window.width = mkLiteral "560px";
     };
     plugins = lib.mkDefault (
       with pkgs;
